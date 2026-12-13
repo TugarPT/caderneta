@@ -81,3 +81,14 @@ test("pretty com prefixos",()=>{
 test("valores sem sinal numa coluna: sinal por palavras/saldo",()=>{
   const {rows}=BK.textRows("12/12/2026\tCAFE CENTRAL\t2,10\n11/12/2026\tCOMPRA FNAC\t49,99\n10/12/2026\tTRANSFERENCIA DE ANA\t20,00");
   const D=BK.detect(rows),X=BK.extract(rows,D.head,D.map);assert.deepEqual(X.list.map(e=>e.amt),[-2.1,-49.99,20])});
+test("PDF tipo Revolut: secção pendentes ignorada, colunas retirado/recebido, ordem crescente",()=>{
+  const t=["Resumo do saldo","Conta (Conta Corrente)   1,00€   30,00€   50,00€   21,00€",
+    "Transações pendentes de 1 de janeiro de 2026 a 10 de dezembro de 2026","Data de início   Descrição   Dinheiro retirado   Dinheiro recebido",
+    "09/12/2026   Cafe Teste   0,50€","Para: Cafe Teste, Lisboa",
+    "Operações da conta de 1 de janeiro de 2026 a 10 de dezembro de 2026","Data   Descrição   Dinheiro retirado   Dinheiro recebido   Saldo",
+    "01/12/2026   Carregamento com cartão *1111   50,00€   51,00€","De: *1111",
+    "02/12/2026   Lidl   20,00€   31,00€","Cartão: 400000******0000",
+    "03/12/2026   Transferência para ANA EXEMPLO 10,00€   21,00€"].join("\n");
+  const L=BK.lines(t,2026);
+  assert.deepEqual(L.map(e=>e.amt),[50,-20,-10]);assert.equal(BK.endBalance(L).bal,21);
+  assert.equal(BK.pretty(L[0].desc),"Carregamento com cartão *1111")});

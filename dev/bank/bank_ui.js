@@ -94,9 +94,14 @@ function bxReview(){BX.cameFromMap=!$("#bxMap").hidden;
   const items=[...S.items.values()].filter(o=>o.kind==="tx"||o.kind==="xfer");
   BK.keys(BX.list,A);BK.match(BX.list,items,A);
   const H=BK.catHistory(items),C=bxCats(),others=bxAccts().filter(a=>a.id!==A);
-  for(const e of BX.list){e.type=e.amt>0?"in":"out";e.cat=BK.guessCat(e,H,C);e.nice=BK.pretty(e.desc);
+  for(const e of BX.list){e.type=e.amt>0?"in":"out";e.cat=BK.guessCat(e,H,C);e.nice=BK.pretty(e.desc);e.sub=undefined;
+    /* regras automáticas de categoria (Definições), se existirem, mandam */
+    if(typeof crFind==="function"){const r=crFind(e.desc,e.type)||crFind(e.nice,e.type);if(r){e.cat=r.cat;if(r.sub)e.sub=r.sub}}
     if(e.st==="dup")e.act="dup";else if(e.link&&(e.st==="same"||e.def==="link"))e.act="link:"+e.link;
-    else{const n=" "+BK.norm(e.desc)+" ",o=others.find(a=>[a.name,a.inst].some(x=>{const w=BK.norm(x);return w.length>=4&&n.includes(" "+w+" ")}));e.act=o&&/\b(trf|transf|transferencia|top up|carregamento)\b/.test(n)?"xf:"+o.id:"new"}}
+    else{const n=" "+BK.norm(e.desc)+" ",o=others.find(a=>[a.name,a.inst].some(x=>{const w=BK.norm(x);return w.length>=4&&n.includes(" "+w+" ")}));let x=o&&/\b(trf|transf|transferencia|top up|carregamento)\b/.test(n)?o.id:null;
+      /* "Carregamento com cartão *1234": o cartão de débito de outra conta */
+      const l4=/\*(\d{4})\b/.exec(e.desc);if(!x&&l4&&A){const k=cards().find(c=>c.last4===l4[1]&&c.acct&&c.acct!==A);if(k)x=k.acct}
+      e.act=x?"xf:"+x:"new"}}
   BX.list.sort((a,b)=>b.date.localeCompare(a.date)||a.row-b.row);
   const nm=BX.list.filter(e=>e.st==="maybe").length;BX.filt=nm?"maybe":"all";
   BX.end=BK.endBalance(BX.list);
@@ -109,7 +114,7 @@ function bxRow(e,k){const o=e.link&&S.items.get(e.link),C=bxCats()[e.type],act=e
   else if(act.startsWith("link:")){const c=S.items.get(act.slice(5)),p=e.cands.find(x=>x.id===act.slice(5));msg=`${e.st==="maybe"?"Parece o mesmo que":"✓ Já registado:"} ${bxTxt(c)}${p&&!p.exact?" (valor do banco: "+eur(Math.abs(e.amt))+")":""}`}
   else if(e.st==="maybe"&&o)msg=`Talvez já esteja registado: ${bxTxt(o)}`;
   else if(act.startsWith("xf:")){const a=S.items.get(act.slice(3));msg=`Entra como transferência ${e.type==="out"?"para":"de"} ${a?a.name:"outra conta"}`}
-  const st=e.st==="dup"?"dup":act.startsWith("link:")?"same":e.st==="maybe"?"maybe":"new";
+  const st=e.st==="dup"?"dup":e.st==="maybe"?"maybe":act.startsWith("link:")?"same":"new";
   const opt=(v,l)=>`<option value="${esc(v)}"${act===v?" selected":""}>${esc(l)}</option>`;
   const ctl=e.st==="dup"?"":`<div class="bx-ctl"><select data-bxa="${k}" aria-label="O que fazer com ${esc(e.nice)}">
       ${opt("new","Novo movimento")}
@@ -140,7 +145,7 @@ function bxPlan(){const A=BX.acct,a=A&&S.items.get(A),now=Date.now(),fix=$("#bxF
   const atFor=d=>a&&a.baseDate&&d<a.baseDate?Math.max(0,(a.baseAt||1)-1):now;
   let diffN=0;
   for(const e of BX.list){const A2=Math.abs(e.amt);
-    if(e.act==="new"){const o={id:newId("t"),kind:"tx",type:e.type,amount:A2,desc:e.nice,cat:e.cat,date:e.date,acct:A||undefined,at:atFor(e.date),bk:e.key,bdesc:e.desc.slice(0,120),src:"bank"};if(!o.acct)delete o.acct;put.set(o.id,o);added.push(o.id)}
+    if(e.act==="new"){const o={id:newId("t"),kind:"tx",type:e.type,amount:A2,desc:e.nice,cat:e.cat,date:e.date,acct:A||undefined,at:atFor(e.date),bk:e.key,bdesc:e.desc.slice(0,120),src:"bank"};if(e.sub)o.sub=e.sub;if(!o.acct)delete o.acct;put.set(o.id,o);added.push(o.id)}
     else if(e.act.startsWith("xf:")){const B=e.act.slice(3),o={id:newId("x"),kind:"xfer",from:e.type==="out"?A:B,to:e.type==="out"?B:A,amount:A2,date:e.date,note:e.nice,at:atFor(e.date),bks:[e.key]};put.set(o.id,o);added.push(o.id)}
     else if(e.act.startsWith("link:")){const id=e.act.slice(5),c=put.get(id)||Object.assign({},S.items.get(id));if(!c.id)continue;
       if(c.kind==="xfer")c.bks=[...(c.bks||[]),e.key];
@@ -172,7 +177,7 @@ function bxRenderFoot(){const P=bxPlan(),G=bxGroups(),A=BX.acct,a=A&&S.items.get
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="bxAdj" ${BX.adjOn!==false?"checked":""}>Acertar o saldo de ${esc(a.name)} para ${eur(sim.target)}</label>`}</div>`}
 $("#bxRev").addEventListener("change",e=>{const t=e.target,k=t.dataset.bxa,c=t.dataset.bxc;
   if(k!=null){BX.list[+k].act=t.value;const y=$("#bxList").scrollTop;bxRenderRev();$("#bxList").scrollTop=y;const s=$(`[data-bxa="${k}"]`);if(s)s.focus()}
-  else if(c!=null){BX.list[+c].cat=t.value}
+  else if(c!=null){BX.list[+c].cat=t.value;BX.list[+c].sub=undefined}
   else if(t.id==="bxFix")bxRenderFoot();
   else if(t.id==="bxAdj")BX.adjOn=t.checked});
 $("#bxFilt").addEventListener("click",e=>{const b=e.target.closest("[data-bxf]");if(!b)return;BX.filt=b.dataset.bxf;bxRenderRev();$("#bxList").scrollTop=0});

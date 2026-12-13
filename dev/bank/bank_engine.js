@@ -140,18 +140,23 @@ function extract(rows,head,map){const out=[];let skipped=0,bad=0;
 /* texto sem colunas (copiado de um PDF ou do site do banco): data no início, valores no fim */
 const AMT_RE=/[-+]?\(?\d{1,3}(?:[.\s ]\d{3})*,\d{2}\)?(?:\s?(?:€|EUR|D|C))?(?![\d])|[-+]?\d+\.\d{2}(?![\d.,])/g;
 const DATE_RE=/^\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[-/.]\d{1,2}(?:[-/.]\d{2,4})?|\d{1,2}\s?[A-Za-z]{3}\.?(?:\s?\d{2,4})?)\b/;
-const IN_WORDS=/\b(vencimento|salario|ordenado|remuneracao|reembolso|devolucao|estorno|juros credores|deposito|trf de|transferencia de|transf de|recebid|credito de|refund|salary|abono|subsidio)\b/;
-function lines(text,year){year=year||new Date().getFullYear();const out=[];
+const IN_WORDS=/\b(vencimento|salario|ordenado|remuneracao|reembolso|devolucao|estorno|juros credores|deposito|trf de|transferencia de|transf de|recebid|credito de|refund|salary|abono|subsidio|carregamento|top up|topup|money added|reembolsad)\b/;
+const SEC_SKIP=/\b(pendente|pendentes|pending|revertid|reverted|cancelad|recusad|declined)\b/,SEC_ON=/\b(operacoes|movimentos|transacoes|transactions|lancamentos|extrato)\b/;
+function lines(text,year){year=year||new Date().getFullYear();const out=[];let skip=false;
   const L=String(text||"").split(/\r?\n/);
-  for(const raw of L){const l=raw.replace(/ /g," ").trim();const dm=DATE_RE.exec(l);if(!dm)continue;
-    const date=parseDate(dm[1],"dmy",year);if(!date)continue;
+  for(const raw of L){const l=raw.replace(/ /g," ").trim();const dm=DATE_RE.exec(l);
+    if(!dm||!parseDate(dm[1],"dmy",year)){const n=norm(l);if(SEC_SKIP.test(n))skip=true;else if(SEC_ON.test(n))skip=false;continue}
+    if(skip)continue;
+    const date=parseDate(dm[1],"dmy",year);
     let rest=l.slice(dm[0].length).trim();
     const d2=DATE_RE.exec(rest);if(d2&&parseDate(d2[1],"dmy",year))rest=rest.slice(d2[0].length).trim(); /* data-valor */
     const am=[...rest.matchAll(AMT_RE)];if(!am.length)continue;
-    const tail=am.filter(m=>rest.slice(m.index+m[0].length).trim().replace(/[€]|EUR/gi,"").trim()===""||m.index>rest.length*.45);
-    if(!tail.length)continue;
+    const gap=(i,j)=>rest.slice(am[i].index+am[i][0].length,j<am.length?am[j].index:rest.length).replace(/€|EUR/gi,"").trim();
+    let k=am.length-1;if(gap(k,am.length))continue;
+    while(k>0&&!gap(k-1,k))k--;
+    const tail=am.slice(k);
     const first=tail.length>=2?tail[tail.length-2]:tail[tail.length-1];
-    const desc=rest.slice(0,first.index).trim().replace(/\s+/g," ");if(!desc)continue;
+    const desc=rest.slice(0,tail[0].index).trim().replace(/\s+/g," ");if(!desc)continue;
     const v=parseAmt(first[0]),b=tail.length>=2?parseAmt(tail[tail.length-1]):NaN;
     if(isNaN(v)||!v)continue;
     const signed=/^[-+(]|[DC]$|\)$/.test(first[0].trim());
@@ -159,12 +164,15 @@ function lines(text,year){year=year||new Date().getFullYear();const out=[];
   return signs(out)}
 /* sinal: pelo saldo de linha para linha; senão por palavras */
 function signs(out){
-  const hasBal=out.filter(e=>e.bal!=null).length>=Math.max(2,out.length*.8);
+  const B=out.filter(e=>e.bal!=null).length>=Math.max(2,out.length*.8);
+  /* ordem: crescente (saldo_i = saldo_(i-1) ± valor_i) ou decrescente (saldo_i = saldo_(i+1) ± valor_i) */
+  let asc=0,desc=0;
+  if(B)for(let i=1;i<out.length;i++){const p=out[i-1],e=out[i];if(p.bal==null||e.bal==null)continue;const d=Math.abs(e.bal-p.bal);
+    if(Math.abs(d-Math.abs(e.amt))<.011)asc++;if(Math.abs(d-Math.abs(p.amt))<.011)desc++}
   for(let i=0;i<out.length;i++){const e=out[i];if(e.signed){delete e.signed;continue}
     let s=0;
-    if(hasBal){const p=out[i-1],n=out[i+1];
-      if(p&&p.bal!=null&&e.bal!=null&&Math.abs(Math.abs(e.bal-p.bal)-Math.abs(e.amt))<.011)s=Math.sign(e.bal-p.bal);
-      else if(n&&n.bal!=null&&e.bal!=null&&Math.abs(Math.abs(n.bal-e.bal)-Math.abs(n.amt))<.011)s=Math.sign(e.bal-n.bal);/* ordem descendente */}
+    if(B&&e.bal!=null){const o=asc>=desc?out[i-1]:out[i+1];
+      if(o&&o.bal!=null&&Math.abs(Math.abs(e.bal-o.bal)-Math.abs(e.amt))<.011)s=Math.sign(e.bal-o.bal)}
     if(!s)s=IN_WORDS.test(norm(e.desc))?1:-1;
     e.amt=r2(Math.abs(e.amt)*s);delete e.signed}
   return out}
@@ -183,7 +191,7 @@ function merchantKey(s){const n=norm(s).replace(/\d+/g," ").replace(NOISE," ").r
 function pretty(s){let t=String(s||"").replace(/\s+/g," ").trim(),pre="";
   const m=/^(compra|compras|pagamento|pag\.?|pgt\.?|trf\.?|transf\.?|transferencia|dd|deb\.? direto|debito direto|mb ?way|tpa|pos)\b\.?\s*(\d{4,}\s*)?/i.exec(t);
   if(m&&m[0].length<t.length){const w=m[1].toLowerCase();pre=/mb ?way/.test(w)?"MB WAY ":/^(trf|transf)/.test(w)?"Transf. ":/^(dd|deb|debito)/.test(w)?"Déb. direto ":"";t=t.slice(m[0].length)}
-  t=t.replace(/\b\d{4,}\b/g,"").replace(/\s{2,}/g," ").trim();
+  t=t.replace(/(^|[^*\d])\d{4,}\b/g,"$1").replace(/\s{2,}/g," ").trim();
   if(t===t.toUpperCase()&&/[A-Z]{3}/.test(t))t=t.toLowerCase().replace(/(^|[\s(/.-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Sa|Lda|Mb|Edp|Meo|Nos|Cp|Ctt|Bp|Uci|Xtb)\b/g,w=>w.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das|E|Em|P)\b/g,w=>w.toLowerCase());
   if(pre==="Transf. ")t=t.replace(/^(p\/|para)\s*/i,"para ").replace(/^de\s+/i,"de ");
   t=pre+t;
@@ -197,7 +205,7 @@ const RULES=[
  ["out",/\b(galp|repsol|bp|prio|cepsa|shell|combust|gasolin|petrol|alves bandeira)\b/,["Combustível","Transportes"]],
  ["out",/\b(uber|bolt|cp|comboios|metro|carris|stcp|via verde|viaverde|brisa|portagem|ascendi|parque|parking|emel|fertagus|taxi|free now|flixbus|rede expressos|navegante|andante)\b/,["Transportes"]],
  ["out",/\b(netflix|spotify|disney|hbo|prime video|amazon prime|youtube|icloud|google one|google storage|chatgpt|openai|claude ai|anthropic|playstation|xbox|nintendo|dazn|sport tv|deezer|audible|patreon)\b/,["Subscrições"]],
- ["out",/\b(restaur|cafe|pastelaria|snack|mcdonald|burger|kfc|pizza|telepizza|glovo|uber eats|bolt food|sushi|tasca|churrasq|padaria|starbucks|vitaminas|taberna|cervejaria|tasquinha|wok)\b/,["Restauração"]],
+ ["out",/\b(restaur|cafe|pastelaria|snack|mcdonald|burger|kfc|pizza|telepizza|glovo|uber eats|bolt food|sushi|tasca|churrasq|padaria|starbucks|vitaminas|taberna|cervejaria|tasquinha|wok|restauration|boulangerie|brasserie|creperie|bistro|jede|selecta|vending)\b/,["Restauração"]],
  ["out",/\b(edp|endesa|goldenergy|iberdrola|epal|smas|aguas|meo|nos|vodafone|nowo|digi|gas natural|electricidade|eletricidade|uzo|woo|ctt|luzigas|super bock energia)\b/,["Contas"]],
  ["out",/\b(farmacia|wells|clinica|hospital|cuf|lusiadas|luz saude|dentist|medic|optica|multiopticas|analises|laborat|germano de sousa|joaquim chaves)\b/,["Saúde"]],
  ["out",/\b(zara|primark|bershka|pull bear|stradivarius|lefties|mango|h m|massimo dutti|springfield|kiabi|shein)\b/,["Vestuário","Compras"]],
@@ -211,7 +219,7 @@ const RULES=[
  ["out",/\b(comissao|comissoes|manutencao de conta|imposto selo|despesas de manutencao|anuidade|i selo)\b/,["Comissões","Contas"]],
  ["out",/\b(veterin|kiwoko|zu|petshop|tiendanimal)\b/,["Animais","Outros"]],
  ["out",/\b(escola|universidade|propina|curso|livraria|bertrand|wook|udemy|coursera)\b/,["Educação"]],
- ["out",/\b(xtb|trading 212|degiro|igcp|aforro|certificados)\b/,["Investimento"]],
+ ["out",/\b(xtb|trading 212|degiro|igcp|aforro|certificados|robinhood)\b/,["Investimento"]],
  ["out",/\b(prestacao|emprestimo|credito habitacao|cofidis|cetelem)\b/,["Créditos"]],
  ["out",/\b(amazon|aliexpress|temu|decathlon|el corte ingles|sport zone|wells|normal|action|tiger|flying tiger)\b/,["Compras"]],
  ["in",/\b(vencimento|salario|ordenado|remuneracao|payroll|salary)\b/,["Salário"]],

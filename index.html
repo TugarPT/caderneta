@@ -7792,18 +7792,23 @@ function extract(rows,head,map){const out=[];let skipped=0,bad=0;
 /* texto sem colunas (copiado de um PDF ou do site do banco): data no início, valores no fim */
 const AMT_RE=/[-+]?\(?\d{1,3}(?:[.\s ]\d{3})*,\d{2}\)?(?:\s?(?:€|EUR|D|C))?(?![\d])|[-+]?\d+\.\d{2}(?![\d.,])/g;
 const DATE_RE=/^\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[-/.]\d{1,2}(?:[-/.]\d{2,4})?|\d{1,2}\s?[A-Za-z]{3}\.?(?:\s?\d{2,4})?)\b/;
-const IN_WORDS=/\b(vencimento|salario|ordenado|remuneracao|reembolso|devolucao|estorno|juros credores|deposito|trf de|transferencia de|transf de|recebid|credito de|refund|salary|abono|subsidio)\b/;
-function lines(text,year){year=year||new Date().getFullYear();const out=[];
+const IN_WORDS=/\b(vencimento|salario|ordenado|remuneracao|reembolso|devolucao|estorno|juros credores|deposito|trf de|transferencia de|transf de|recebid|credito de|refund|salary|abono|subsidio|carregamento|top up|topup|money added|reembolsad)\b/;
+const SEC_SKIP=/\b(pendente|pendentes|pending|revertid|reverted|cancelad|recusad|declined)\b/,SEC_ON=/\b(operacoes|movimentos|transacoes|transactions|lancamentos|extrato)\b/;
+function lines(text,year){year=year||new Date().getFullYear();const out=[];let skip=false;
   const L=String(text||"").split(/\r?\n/);
-  for(const raw of L){const l=raw.replace(/ /g," ").trim();const dm=DATE_RE.exec(l);if(!dm)continue;
-    const date=parseDate(dm[1],"dmy",year);if(!date)continue;
+  for(const raw of L){const l=raw.replace(/ /g," ").trim();const dm=DATE_RE.exec(l);
+    if(!dm||!parseDate(dm[1],"dmy",year)){const n=norm(l);if(SEC_SKIP.test(n))skip=true;else if(SEC_ON.test(n))skip=false;continue}
+    if(skip)continue;
+    const date=parseDate(dm[1],"dmy",year);
     let rest=l.slice(dm[0].length).trim();
     const d2=DATE_RE.exec(rest);if(d2&&parseDate(d2[1],"dmy",year))rest=rest.slice(d2[0].length).trim(); /* data-valor */
     const am=[...rest.matchAll(AMT_RE)];if(!am.length)continue;
-    const tail=am.filter(m=>rest.slice(m.index+m[0].length).trim().replace(/[€]|EUR/gi,"").trim()===""||m.index>rest.length*.45);
-    if(!tail.length)continue;
+    const gap=(i,j)=>rest.slice(am[i].index+am[i][0].length,j<am.length?am[j].index:rest.length).replace(/€|EUR/gi,"").trim();
+    let k=am.length-1;if(gap(k,am.length))continue;
+    while(k>0&&!gap(k-1,k))k--;
+    const tail=am.slice(k);
     const first=tail.length>=2?tail[tail.length-2]:tail[tail.length-1];
-    const desc=rest.slice(0,first.index).trim().replace(/\s+/g," ");if(!desc)continue;
+    const desc=rest.slice(0,tail[0].index).trim().replace(/\s+/g," ");if(!desc)continue;
     const v=parseAmt(first[0]),b=tail.length>=2?parseAmt(tail[tail.length-1]):NaN;
     if(isNaN(v)||!v)continue;
     const signed=/^[-+(]|[DC]$|\)$/.test(first[0].trim());
@@ -7811,12 +7816,15 @@ function lines(text,year){year=year||new Date().getFullYear();const out=[];
   return signs(out)}
 /* sinal: pelo saldo de linha para linha; senão por palavras */
 function signs(out){
-  const hasBal=out.filter(e=>e.bal!=null).length>=Math.max(2,out.length*.8);
+  const B=out.filter(e=>e.bal!=null).length>=Math.max(2,out.length*.8);
+  /* ordem: crescente (saldo_i = saldo_(i-1) ± valor_i) ou decrescente (saldo_i = saldo_(i+1) ± valor_i) */
+  let asc=0,desc=0;
+  if(B)for(let i=1;i<out.length;i++){const p=out[i-1],e=out[i];if(p.bal==null||e.bal==null)continue;const d=Math.abs(e.bal-p.bal);
+    if(Math.abs(d-Math.abs(e.amt))<.011)asc++;if(Math.abs(d-Math.abs(p.amt))<.011)desc++}
   for(let i=0;i<out.length;i++){const e=out[i];if(e.signed){delete e.signed;continue}
     let s=0;
-    if(hasBal){const p=out[i-1],n=out[i+1];
-      if(p&&p.bal!=null&&e.bal!=null&&Math.abs(Math.abs(e.bal-p.bal)-Math.abs(e.amt))<.011)s=Math.sign(e.bal-p.bal);
-      else if(n&&n.bal!=null&&e.bal!=null&&Math.abs(Math.abs(n.bal-e.bal)-Math.abs(n.amt))<.011)s=Math.sign(e.bal-n.bal);/* ordem descendente */}
+    if(B&&e.bal!=null){const o=asc>=desc?out[i-1]:out[i+1];
+      if(o&&o.bal!=null&&Math.abs(Math.abs(e.bal-o.bal)-Math.abs(e.amt))<.011)s=Math.sign(e.bal-o.bal)}
     if(!s)s=IN_WORDS.test(norm(e.desc))?1:-1;
     e.amt=r2(Math.abs(e.amt)*s);delete e.signed}
   return out}
@@ -7835,7 +7843,7 @@ function merchantKey(s){const n=norm(s).replace(/\d+/g," ").replace(NOISE," ").r
 function pretty(s){let t=String(s||"").replace(/\s+/g," ").trim(),pre="";
   const m=/^(compra|compras|pagamento|pag\.?|pgt\.?|trf\.?|transf\.?|transferencia|dd|deb\.? direto|debito direto|mb ?way|tpa|pos)\b\.?\s*(\d{4,}\s*)?/i.exec(t);
   if(m&&m[0].length<t.length){const w=m[1].toLowerCase();pre=/mb ?way/.test(w)?"MB WAY ":/^(trf|transf)/.test(w)?"Transf. ":/^(dd|deb|debito)/.test(w)?"Déb. direto ":"";t=t.slice(m[0].length)}
-  t=t.replace(/\b\d{4,}\b/g,"").replace(/\s{2,}/g," ").trim();
+  t=t.replace(/(^|[^*\d])\d{4,}\b/g,"$1").replace(/\s{2,}/g," ").trim();
   if(t===t.toUpperCase()&&/[A-Z]{3}/.test(t))t=t.toLowerCase().replace(/(^|[\s(/.-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Sa|Lda|Mb|Edp|Meo|Nos|Cp|Ctt|Bp|Uci|Xtb)\b/g,w=>w.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das|E|Em|P)\b/g,w=>w.toLowerCase());
   if(pre==="Transf. ")t=t.replace(/^(p\/|para)\s*/i,"para ").replace(/^de\s+/i,"de ");
   t=pre+t;
@@ -7849,7 +7857,7 @@ const RULES=[
  ["out",/\b(galp|repsol|bp|prio|cepsa|shell|combust|gasolin|petrol|alves bandeira)\b/,["Combustível","Transportes"]],
  ["out",/\b(uber|bolt|cp|comboios|metro|carris|stcp|via verde|viaverde|brisa|portagem|ascendi|parque|parking|emel|fertagus|taxi|free now|flixbus|rede expressos|navegante|andante)\b/,["Transportes"]],
  ["out",/\b(netflix|spotify|disney|hbo|prime video|amazon prime|youtube|icloud|google one|google storage|chatgpt|openai|claude ai|anthropic|playstation|xbox|nintendo|dazn|sport tv|deezer|audible|patreon)\b/,["Subscrições"]],
- ["out",/\b(restaur|cafe|pastelaria|snack|mcdonald|burger|kfc|pizza|telepizza|glovo|uber eats|bolt food|sushi|tasca|churrasq|padaria|starbucks|vitaminas|taberna|cervejaria|tasquinha|wok)\b/,["Restauração"]],
+ ["out",/\b(restaur|cafe|pastelaria|snack|mcdonald|burger|kfc|pizza|telepizza|glovo|uber eats|bolt food|sushi|tasca|churrasq|padaria|starbucks|vitaminas|taberna|cervejaria|tasquinha|wok|restauration|boulangerie|brasserie|creperie|bistro|jede|selecta|vending)\b/,["Restauração"]],
  ["out",/\b(edp|endesa|goldenergy|iberdrola|epal|smas|aguas|meo|nos|vodafone|nowo|digi|gas natural|electricidade|eletricidade|uzo|woo|ctt|luzigas|super bock energia)\b/,["Contas"]],
  ["out",/\b(farmacia|wells|clinica|hospital|cuf|lusiadas|luz saude|dentist|medic|optica|multiopticas|analises|laborat|germano de sousa|joaquim chaves)\b/,["Saúde"]],
  ["out",/\b(zara|primark|bershka|pull bear|stradivarius|lefties|mango|h m|massimo dutti|springfield|kiabi|shein)\b/,["Vestuário","Compras"]],
@@ -7863,7 +7871,7 @@ const RULES=[
  ["out",/\b(comissao|comissoes|manutencao de conta|imposto selo|despesas de manutencao|anuidade|i selo)\b/,["Comissões","Contas"]],
  ["out",/\b(veterin|kiwoko|zu|petshop|tiendanimal)\b/,["Animais","Outros"]],
  ["out",/\b(escola|universidade|propina|curso|livraria|bertrand|wook|udemy|coursera)\b/,["Educação"]],
- ["out",/\b(xtb|trading 212|degiro|igcp|aforro|certificados)\b/,["Investimento"]],
+ ["out",/\b(xtb|trading 212|degiro|igcp|aforro|certificados|robinhood)\b/,["Investimento"]],
  ["out",/\b(prestacao|emprestimo|credito habitacao|cofidis|cetelem)\b/,["Créditos"]],
  ["out",/\b(amazon|aliexpress|temu|decathlon|el corte ingles|sport zone|wells|normal|action|tiger|flying tiger)\b/,["Compras"]],
  ["in",/\b(vencimento|salario|ordenado|remuneracao|payroll|salary)\b/,["Salário"]],
@@ -8017,9 +8025,14 @@ function bxReview(){BX.cameFromMap=!$("#bxMap").hidden;
   const items=[...S.items.values()].filter(o=>o.kind==="tx"||o.kind==="xfer");
   BK.keys(BX.list,A);BK.match(BX.list,items,A);
   const H=BK.catHistory(items),C=bxCats(),others=bxAccts().filter(a=>a.id!==A);
-  for(const e of BX.list){e.type=e.amt>0?"in":"out";e.cat=BK.guessCat(e,H,C);e.sub="";e.rule="";{const r=crFind(e.desc,e.type);if(r){e.cat=r.cat;e.sub=r.sub||"";e.rule=r.match}}e.nice=BK.pretty(e.desc);
+  for(const e of BX.list){e.type=e.amt>0?"in":"out";e.cat=BK.guessCat(e,H,C);e.nice=BK.pretty(e.desc);e.sub=undefined;
+    /* regras automáticas de categoria (Definições), se existirem, mandam */
+    if(typeof crFind==="function"){const r=crFind(e.desc,e.type)||crFind(e.nice,e.type);if(r){e.cat=r.cat;if(r.sub)e.sub=r.sub}}
     if(e.st==="dup")e.act="dup";else if(e.link&&(e.st==="same"||e.def==="link"))e.act="link:"+e.link;
-    else{const n=" "+BK.norm(e.desc)+" ",o=others.find(a=>[a.name,a.inst].some(x=>{const w=BK.norm(x);return w.length>=4&&n.includes(" "+w+" ")}));e.act=o&&/\b(trf|transf|transferencia|top up|carregamento)\b/.test(n)?"xf:"+o.id:"new"}}
+    else{const n=" "+BK.norm(e.desc)+" ",o=others.find(a=>[a.name,a.inst].some(x=>{const w=BK.norm(x);return w.length>=4&&n.includes(" "+w+" ")}));let x=o&&/\b(trf|transf|transferencia|top up|carregamento)\b/.test(n)?o.id:null;
+      /* "Carregamento com cartão *1234": o cartão de débito de outra conta */
+      const l4=/\*(\d{4})\b/.exec(e.desc);if(!x&&l4&&A){const k=cards().find(c=>c.last4===l4[1]&&c.acct&&c.acct!==A);if(k)x=k.acct}
+      e.act=x?"xf:"+x:"new"}}
   BX.list.sort((a,b)=>b.date.localeCompare(a.date)||a.row-b.row);
   const nm=BX.list.filter(e=>e.st==="maybe").length;BX.filt=nm?"maybe":"all";
   BX.end=BK.endBalance(BX.list);
@@ -8032,14 +8045,14 @@ function bxRow(e,k){const o=e.link&&S.items.get(e.link),C=bxCats()[e.type],act=e
   else if(act.startsWith("link:")){const c=S.items.get(act.slice(5)),p=e.cands.find(x=>x.id===act.slice(5));msg=`${e.st==="maybe"?"Parece o mesmo que":"✓ Já registado:"} ${bxTxt(c)}${p&&!p.exact?" (valor do banco: "+eur(Math.abs(e.amt))+")":""}`}
   else if(e.st==="maybe"&&o)msg=`Talvez já esteja registado: ${bxTxt(o)}`;
   else if(act.startsWith("xf:")){const a=S.items.get(act.slice(3));msg=`Entra como transferência ${e.type==="out"?"para":"de"} ${a?a.name:"outra conta"}`}
-  const st=e.st==="dup"?"dup":act.startsWith("link:")?"same":e.st==="maybe"?"maybe":"new";
+  const st=e.st==="dup"?"dup":e.st==="maybe"?"maybe":act.startsWith("link:")?"same":"new";
   const opt=(v,l)=>`<option value="${esc(v)}"${act===v?" selected":""}>${esc(l)}</option>`;
   const ctl=e.st==="dup"?"":`<div class="bx-ctl"><select data-bxa="${k}" aria-label="O que fazer com ${esc(e.nice)}">
       ${opt("new","Novo movimento")}
       ${e.cands.map(c=>opt("link:"+c.id,"É o mesmo que "+bxTxt(S.items.get(c.id)))).join("")}
       ${BX.acct?bxAccts().filter(a=>a.id!==BX.acct).map(a=>opt("xf:"+a.id,`Transferência ${e.type==="out"?"para":"de"} ${a.name}`)).join(""):""}
       ${opt("skip","Ignorar esta linha")}</select>
-    ${act==="new"?`<select data-bxc="${k}" aria-label="Categoria">${C.map(c=>`<option${c===e.cat?" selected":""}>${esc(c)}</option>`).join("")}</select>${e.rule?`<span class="bx-rule" title="Categoria escolhida pela regra «${esc(e.rule)}»${e.sub?" ("+esc(e.cat+" › "+e.sub)+")":""}">regra${e.sub?" · "+esc(e.sub):""}</span>`:""}`:""}</div>`;
+    ${act==="new"?`<select data-bxc="${k}" aria-label="Categoria">${C.map(c=>`<option${c===e.cat?" selected":""}>${esc(c)}</option>`).join("")}</select>`:""}</div>`;
   return`<div class="bx-row st-${st}${act==="skip"?" off":""}"><span class="bx-d">${bxDay(e.date)}</span>
     <span class="bx-t"><b>${esc(e.nice)}</b>${e.nice!==e.desc?`<small>${esc(e.desc)}</small>`:""}${msg?`<small class="bx-m">${esc(msg)}</small>`:""}</span>
     <span class="bx-a ${e.type}">${e.type==="in"?"+":"−"}${eur(Math.abs(e.amt))}</span>${ctl}</div>`}
@@ -8063,7 +8076,7 @@ function bxPlan(){const A=BX.acct,a=A&&S.items.get(A),now=Date.now(),fix=$("#bxF
   const atFor=d=>a&&a.baseDate&&d<a.baseDate?Math.max(0,(a.baseAt||1)-1):now;
   let diffN=0;
   for(const e of BX.list){const A2=Math.abs(e.amt);
-    if(e.act==="new"){const o={id:newId("t"),kind:"tx",type:e.type,amount:A2,desc:e.nice,cat:e.cat,sub:e.sub||undefined,date:e.date,acct:A||undefined,at:atFor(e.date),bk:e.key,bdesc:e.desc.slice(0,120),src:"bank"};if(!o.acct)delete o.acct;put.set(o.id,o);added.push(o.id)}
+    if(e.act==="new"){const o={id:newId("t"),kind:"tx",type:e.type,amount:A2,desc:e.nice,cat:e.cat,date:e.date,acct:A||undefined,at:atFor(e.date),bk:e.key,bdesc:e.desc.slice(0,120),src:"bank"};if(e.sub)o.sub=e.sub;if(!o.acct)delete o.acct;put.set(o.id,o);added.push(o.id)}
     else if(e.act.startsWith("xf:")){const B=e.act.slice(3),o={id:newId("x"),kind:"xfer",from:e.type==="out"?A:B,to:e.type==="out"?B:A,amount:A2,date:e.date,note:e.nice,at:atFor(e.date),bks:[e.key]};put.set(o.id,o);added.push(o.id)}
     else if(e.act.startsWith("link:")){const id=e.act.slice(5),c=put.get(id)||Object.assign({},S.items.get(id));if(!c.id)continue;
       if(c.kind==="xfer")c.bks=[...(c.bks||[]),e.key];
@@ -8095,7 +8108,7 @@ function bxRenderFoot(){const P=bxPlan(),G=bxGroups(),A=BX.acct,a=A&&S.items.get
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="bxAdj" ${BX.adjOn!==false?"checked":""}>Acertar o saldo de ${esc(a.name)} para ${eur(sim.target)}</label>`}</div>`}
 $("#bxRev").addEventListener("change",e=>{const t=e.target,k=t.dataset.bxa,c=t.dataset.bxc;
   if(k!=null){BX.list[+k].act=t.value;const y=$("#bxList").scrollTop;bxRenderRev();$("#bxList").scrollTop=y;const s=$(`[data-bxa="${k}"]`);if(s)s.focus()}
-  else if(c!=null){BX.list[+c].cat=t.value;BX.list[+c].sub="";BX.list[+c].rule=""}
+  else if(c!=null){BX.list[+c].cat=t.value;BX.list[+c].sub=undefined}
   else if(t.id==="bxFix")bxRenderFoot();
   else if(t.id==="bxAdj")BX.adjOn=t.checked});
 $("#bxFilt").addEventListener("click",e=>{const b=e.target.closest("[data-bxf]");if(!b)return;BX.filt=b.dataset.bxf;bxRenderRev();$("#bxList").scrollTop=0});
