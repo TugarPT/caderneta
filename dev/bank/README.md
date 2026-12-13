@@ -18,3 +18,4 @@ Código-fonte de **Transações → Importar extrato** (também em Contas). O `i
 - **Desfazer**: `localStorage["caderneta.bxLast"]` guarda os ids novos e o estado anterior do que mudou.
 - **Linhas iguais**: mudar a categoria ou a decisão (novo, ignorar, transferência) de uma linha muda também as outras com o mesmo nome e tipo (menos as já ligadas a um movimento).
 - **PDF da Revolut**: a secção "Transações pendentes" é ignorada; os valores vêm do bloco de números no fim da linha; o sinal vem da diferença de saldo (deteta se a ordem é crescente ou decrescente).
+- **Saldo final**: calculado pela ordem original das linhas do extrato (não pela lista ordenada por data), para acertar quando há várias linhas no mesmo dia.
