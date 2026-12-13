@@ -199,13 +199,28 @@ test("Livro de taxas: mês passado sem registo usa o anterior; sem anterior usa 
   assert.equal(c("F","2025-01").v,2.356);
 });
 
-test("Robinhood: 5% por ano, juros diários pagos no saldo todos os meses, sem retenção",()=>{
+test("Robinhood: 5% APY, juros diários creditados no saldo todos os meses, sem retenção",()=>{
   const T=SE.RULES.sav.rh;
-  assert.equal(T.periodM,1);assert.equal(T.rate,5);assert.equal(T.irs,0);assert.equal(T.cap,true);
-  const r=SE.runBank({type:"rh",date:"2026-01-01",amount:1000,rate:5},{today:"2026-04-01",irs:28});
-  // jan: 1000 × 5% × 31/365 = 4,246… → 4,25 · fev: 1004,25 × 5% × 28/365 = 3,85 · mar: 1008,10 × 5% × 31/365 = 4,28
-  assert.deepEqual(r.events.slice(0,3).map(e=>[e.date,e.gross,e.tax,e.after]),[["2026-02-01",4.25,0,1004.25],["2026-03-01",3.85,0,1008.1],["2026-04-01",4.28,0,1012.38]]);
-  // com IRS indicado pelo utilizador, retém
+  assert.equal(T.periodM,1);assert.equal(T.rate,5);assert.equal(T.irs,0);assert.equal(T.cap,true);assert.equal(T.apy,true);
+  // taxa nominal equivalente: 12 × (1,05^(1/12) − 1) = 4,8889%
+  const r=SE.runBank({type:"rh",date:"2026-01-01",amount:1000,rate:5},{today:"2027-01-01",irs:28});
+  // jan: 1000 × 4,8889% × 31/365 = 4,152 → 4,15 · fev: 1004,15 × 4,8889% × 28/365 = 3,77
+  assert.deepEqual(r.events.slice(0,2).map(e=>[e.date,e.gross,e.tax,e.after]),[["2026-02-01",4.15,0,1004.15],["2026-03-01",3.77,0,1007.92]]);
+  assert.equal(r.events[11].after,1050);   // um ano parado rende a APY: 1000 → 1050,00
+  // com IRS indicado pelo utilizador, retém: 4,15 × 28% = 1,16
   const q=SE.runBank({type:"rh",date:"2026-01-01",amount:1000,rate:5,irs:28},{today:"2026-02-01"});
-  assert.equal(q.events[0].tax,1.19);
+  assert.equal(q.events[0].tax,1.16);
+});
+
+test("Robinhood: fim da promoção muda a taxa nessa data",()=>{
+  const r=SE.runBank({type:"rh",date:"2026-01-01",amount:1000,rate:5,promoEnd:"2026-07-01",rateAfter:2},{today:"2027-01-01"});
+  assert.equal(r.events[5].rate.gross,5);assert.equal(r.events[6].rate.gross,2);
+  assert.ok(r.events[11].after<1050&&r.events[11].after>1030);
+});
+
+test("simulador: modo Robinhood (APY mensal) e prazo em meses",()=>{
+  const y=SE.simulate({mode:"rh",P0:1000,monthly:0,rate:5,irs:0,months:12,start:"2026-01-01"});
+  assert.ok(Math.abs(y.final-1050)<0.05);assert.equal(y.series.length,13);
+  const h=SE.simulate({mode:"rh",P0:1000,monthly:0,rate:5,irs:0,months:6,start:"2026-01-01"});
+  assert.equal(h.end,"2026-07-01");assert.ok(Math.abs(h.final-1000*Math.sqrt(1.05))<0.05);
 });

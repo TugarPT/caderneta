@@ -50,6 +50,10 @@
       <label for="svPRate" id="svPRateL">TANB (%, bruta)<input id="svPRate" inputmode="decimal" placeholder="Ex.: 2,25"></label>
       <label for="svPTerm" id="svPTermL">Prazo (meses)<input id="svPTerm" type="number" min="1" max="600" step="1" placeholder="sem prazo"></label>
     </div>
+    <div class="row2" id="svPPromoW" hidden>
+      <label for="svPPromo">Promoção até (opcional)<input id="svPPromo" type="date"></label>
+      <label for="svPAfter">Taxa depois (%, opcional)<input id="svPAfter" inputmode="decimal" placeholder="Ex.: 2"></label>
+    </div>
     <label for="svPSched" id="svPSchedL" hidden>Taxa bruta de cada ano (%, separadas por ponto e vírgula)<input id="svPSched" autocomplete="off" placeholder="Ex.: 2,5; 2,75; 3; 3,25; 3,5"></label>
     <div class="row3">
       <label for="svPPer">Os juros vencem<select id="svPPer"><option value="1">todos os meses</option><option value="3">de 3 em 3 meses</option><option value="6">de 6 em 6 meses</option><option value="12">uma vez por ano</option><option value="0">no fim do prazo</option></select></label>
