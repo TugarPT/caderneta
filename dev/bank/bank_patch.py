@@ -12,9 +12,20 @@ import sys, pathlib
 
 here = pathlib.Path(__file__).resolve().parent
 src = open(sys.argv[1], encoding="utf8").read()
-if 'id="bxDlg"' in src:
-    sys.exit("already patched")
 rd = lambda n: (here / n).read_text(encoding="utf8")
+JS = lambda: rd("bank_engine.js").replace('if(typeof module!=="undefined")module.exports=BK;\n', '') + '\n' + rd("bank_ui.js")
+if 'id="bxDlg"' in src:
+    # já aplicado: só troca o código (motor + interface) pela versão atual
+    a = src.index("/* Importar extrato do banco: motor puro")
+    END = 'if(b)openBx(b.dataset.bxnew||"")});'
+    b = src.index(END, a) + len(END)
+    new = JS().rstrip("\n")
+    if src[a:b] == new:
+        sys.exit("already up to date")
+    src = src[:a] + new + src[b:]
+    open(sys.argv[2], "w", encoding="utf8").write(src)
+    print("updated", len(src))
+    sys.exit(0)
 
 def rep(old, new, count=1):
     global src
@@ -41,7 +52,7 @@ rep("""${t.loan?' · <span title="Juros ou encargos de um crédito (aba Emprést
 rep("  if(prevTx&&prevTx.rec)o.rec=prevTx.rec;\n",
     "  if(prevTx&&prevTx.rec)o.rec=prevTx.rec;\n  if(prevTx){if(prevTx.bk)o.bk=prevTx.bk;if(prevTx.bdesc)o.bdesc=prevTx.bdesc;if(prevTx.src)o.src=prevTx.src}\n")
 rep('/* ask the browser to keep this data even when space runs low */',
-    rd("bank_engine.js").replace('if(typeof module!=="undefined")module.exports=BK;\n', '') + '\n' + rd("bank_ui.js") + '\n/* ask the browser to keep this data even when space runs low */')
+    JS() + '\n/* ask the browser to keep this data even when space runs low */')
 faq = ('<details><summary>Como meto os movimentos do banco?</summary><p>Em Transações (ou Contas) carrega em “Importar extrato”, escolhe a conta e o ficheiro que o banco exporta (CSV, Excel ou PDF), ou cola o texto dos movimentos. A Caderneta compara cada linha com o que já registaste (mesmo valor, data até 3 dias de diferença e descrição parecida) e separa: <b>novos</b>, <b>já registados</b> e <b>a confirmar</b>. Em cada linha podes mudar a decisão e a categoria. Os que já tinhas ficam ligados ao banco (aparece “✓ banco”) e não se duplicam; podes importar o mesmo mês outra vez sem repetir nada. Se o extrato tiver saldo, mostra se bate certo e deixa acertar. Enganaste-te? Abre outra vez o Importar extrato e carrega em Desfazer.</p></details>\n      ')
 rep('<details><summary>Onde ficam os meus dados?</summary>', faq + '<details><summary>Onde ficam os meus dados?</summary>')
 open(sys.argv[2], "w", encoding="utf8").write(src)
