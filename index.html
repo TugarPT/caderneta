@@ -7844,7 +7844,7 @@ function signs(out){
   return out}
 
 /* saldo final do extrato: confere a ordem pelo saldo corrido */
-function endBalance(list){const L=list.filter(e=>e.bal!=null);if(L.length<1)return null;
+function endBalance(list){const L=list.filter(e=>e.bal!=null).sort((a,b)=>(a.row??0)-(b.row??0));if(L.length<1)return null;
   const asc=L.slice(1).filter((e,i)=>Math.abs(L[i].bal+e.amt-e.bal)<.011).length,desc=L.slice(1).filter((e,i)=>Math.abs(e.bal+L[i].amt-L[i].bal)<.011).length;
   let last;if(asc>desc)last=L[L.length-1];else if(desc>asc)last=L[0];
   else{const s=L.slice().sort((a,b)=>a.date.localeCompare(b.date));if(s[0].date===s[s.length-1].date&&L.length>1)return null;last=L[0].date>=L[L.length-1].date?L[0]:L[L.length-1]}
@@ -8047,9 +8047,9 @@ function bxReview(){BX.cameFromMap=!$("#bxMap").hidden;
       /* "Carregamento com cartão *1234": o cartão de débito de outra conta */
       const l4=/\*(\d{4})\b/.exec(e.desc);if(!x&&l4&&A){const k=cards().find(c=>c.last4===l4[1]&&c.acct&&c.acct!==A);if(k)x=k.acct}
       e.act=x?"xf:"+x:"new"}}
-  BX.list.sort((a,b)=>b.date.localeCompare(a.date)||a.row-b.row);
-  const nm=BX.list.filter(e=>e.st==="maybe").length;BX.filt=nm?"maybe":"all";
   BX.end=BK.endBalance(BX.list);
+  BX.list.sort((a,b)=>b.date.localeCompare(a.date)||b.row-a.row);
+  const nm=BX.list.filter(e=>e.st==="maybe").length;BX.filt=nm?"maybe":"all";
   bxStep("rev");bxRenderRev()}
 function bxTxt(o){if(!o)return"";if(o.kind==="xfer"){const f=S.items.get(o.from),t=S.items.get(o.to);return`transferência ${f?f.name:"?"} → ${t?t.name:"?"} · ${bxDs(o.date)} · ${eur(o.amount)}`}
   const a=o.acct&&S.items.get(o.acct);return`“${o.desc||o.cat}” · ${bxDs(o.date)} · ${eur(o.amount)}${a?" · "+a.name:""}`}
@@ -8070,6 +8070,7 @@ function bxRow(e,k){const o=e.link&&S.items.get(e.link),C=bxCats()[e.type],act=e
   return`<div class="bx-row st-${st}${act==="skip"?" off":""}"><span class="bx-d">${bxDay(e.date)}</span>
     <span class="bx-t"><b>${esc(e.nice)}</b>${e.nice!==e.desc?`<small>${esc(e.desc)}</small>`:""}${msg?`<small class="bx-m">${esc(msg)}</small>`:""}</span>
     <span class="bx-a ${e.type}">${e.type==="in"?"+":"−"}${eur(Math.abs(e.amt))}</span>${ctl}</div>`}
+const bxSame=e=>BX.list.filter(o=>o!==e&&o.st!=="dup"&&o.type===e.type&&BK.norm(o.nice)===BK.norm(e.nice));
 function bxGroups(){const L=BX.list;return{
   new:L.filter(e=>e.st!=="dup"&&e.st!=="maybe"&&(e.act==="new"||e.act.startsWith("xf:"))),
   same:L.filter(e=>e.st!=="dup"&&e.st!=="maybe"&&e.act.startsWith("link:")),
@@ -8121,8 +8122,13 @@ function bxRenderFoot(){const P=bxPlan(),G=bxGroups(),A=BX.acct,a=A&&S.items.get
     ${pre?`<p>Acertaste o saldo desta conta a ${bxDs(a.baseDate)}, depois do fim do extrato, por isso esse saldo manda.</p>`:ok?`<p>Bate certo com o banco.</p>`:`<p>${sim.after?`O banco diz ${eur(E.bal)} a ${bxDs(E.date)}; somando o que registaste depois (${eur(sim.after)}) a conta devia ter ${eur(sim.target)}. `:""}Pode faltar algum movimento antigo ou o saldo inicial estar diferente.</p>
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="bxAdj" ${BX.adjOn!==false?"checked":""}>Acertar o saldo de ${esc(a.name)} para ${eur(sim.target)}</label>`}</div>`}
 $("#bxRev").addEventListener("change",e=>{const t=e.target,k=t.dataset.bxa,c=t.dataset.bxc;
-  if(k!=null){BX.list[+k].act=t.value;const y=$("#bxList").scrollTop;bxRenderRev();$("#bxList").scrollTop=y;const s=$(`[data-bxa="${k}"]`);if(s)s.focus()}
-  else if(c!=null){BX.list[+c].cat=t.value;BX.list[+c].sub=undefined}
+  if(k!=null){const e=BX.list[+k],v=t.value;e.act=v;
+    /* a mesma escolha passa para as outras linhas com o mesmo nome (menos as já ligadas a um movimento teu) */
+    let n=0;if(!v.startsWith("link:"))for(const o of bxSame(e))if(!o.act.startsWith("link:")){o.act=v;if(v==="new"&&e.cat)o.cat=e.cat;n++}
+    const y=$("#bxList").scrollTop;bxRenderRev();$("#bxList").scrollTop=y;const s=$(`[data-bxa="${k}"]`);if(s)s.focus();if(n)toast(`Mudado também em ${n} ${n===1?"linha igual":"linhas iguais"}`)}
+  else if(c!=null){const e=BX.list[+c];e.cat=t.value;e.sub=undefined;let n=0;
+    for(const o of bxSame(e)){o.cat=t.value;o.sub=undefined;n++}
+    if(n){const y=$("#bxList").scrollTop;bxRenderRev();$("#bxList").scrollTop=y;const s=$(`[data-bxc="${c}"]`);if(s)s.focus();toast(`Categoria mudada também em ${n} ${n===1?"linha igual":"linhas iguais"}`)}}
   else if(t.id==="bxFix")bxRenderFoot();
   else if(t.id==="bxAdj")BX.adjOn=t.checked});
 $("#bxFilt").addEventListener("click",e=>{const b=e.target.closest("[data-bxf]");if(!b)return;BX.filt=b.dataset.bxf;bxRenderRev();$("#bxList").scrollTop=0});
