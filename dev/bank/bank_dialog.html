@@ -1,0 +1,37 @@
+<dialog id="bxDlg" class="bx-dlg" aria-labelledby="bxTitle">
+  <form id="bxForm" novalidate onsubmit="return false">
+    <div class="dlg-h"><h3 id="bxTitle">Importar extrato do banco</h3><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+    <div id="bxSrc">
+      <p class="bx-lead">Mete os movimentos do banco de uma vez. A Caderneta vê quais já registaste à mão e só acrescenta os que faltam. Antes de mudar alguma coisa, mostra-te tudo para confirmares.</p>
+      <label for="bxAcct">De que conta é o extrato?<select id="bxAcct"></select></label>
+      <div class="bx-pick">
+        <button type="button" class="bx-opt" id="bxFileBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5M9.5 13.5l2.5 2.5 2.5-2.5M12 10v6"/></svg><span><b>Escolher ficheiro</b><small>CSV, Excel ou PDF exportado do banco</small></span></button>
+        <button type="button" class="bx-opt" id="bxPasteBtn" aria-expanded="false" aria-controls="bxPasteBox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5V3.5h6v1M9 10h6M9 13.5h6M9 17h3.5"/></svg><span><b>Colar texto</b><small>Copia a lista de movimentos do site do banco</small></span></button>
+      </div>
+      <input type="file" id="bxFile" accept=".csv,.txt,.tsv,.xls,.xlsx,.ods,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <div id="bxPasteBox" hidden>
+        <label for="bxText">Movimentos<textarea id="bxText" rows="6" placeholder="01/12/2026   COMPRA CONTINENTE   -23,45   976,55&#10;02/12/2026   VENCIMENTO   1.500,00   2.476,55"></textarea></label>
+        <div class="actions"><button class="btn primary" type="button" id="bxRead">Ler movimentos</button></div>
+      </div>
+      <details class="bx-help"><summary>Onde encontro o extrato?</summary><p>Na app ou no site do banco abre a conta e procura <b>Movimentos</b> ou <b>Extrato</b>. Escolhe o período e exporta em <b>Excel</b> ou <b>CSV</b> (é o que dá menos erros). Se só houver PDF, também serve. No telemóvel o ficheiro fica nas Transferências.</p><p>Podes importar o mesmo período mais do que uma vez: o que já entrou é reconhecido e não se repete.</p></details>
+      <p class="bx-err" id="bxErr" role="alert" hidden></p>
+      <p class="thinking" id="bxBusy" hidden role="status"><i></i><i></i><i></i> <span>A ler…</span></p>
+      <div class="bx-undo" id="bxUndoBox" hidden><span id="bxUndoTxt"></span><button type="button" class="link" id="bxUndo">Desfazer</button></div>
+    </div>
+    <div id="bxMap" hidden>
+      <p class="bx-lead">Diz-me o que é cada coluna. Fica guardado para a próxima vez que usares um extrato igual.</p>
+      <div class="bx-mapgrid" id="bxMapGrid"></div>
+      <label class="chk"><input type="checkbox" id="bxInv">Trocar sinais (despesas aparecem como positivas)</label>
+      <div class="bx-prev" id="bxPrev" aria-live="polite"></div>
+      <div class="actions"><button class="btn primary" type="button" id="bxMapGo">Continuar</button><button class="btn ghost" type="button" data-bxback>Voltar</button></div>
+    </div>
+    <div id="bxRev" hidden>
+      <div class="bx-sum" id="bxSum"></div>
+      <div class="segs bx-filt" id="bxFilt" role="group" aria-label="Mostrar"></div>
+      <div class="bx-list" id="bxList"></div>
+      <div id="bxBal"></div>
+      <label class="chk" id="bxFixL" hidden><input type="checkbox" id="bxFix" checked><span id="bxFixTxt"></span></label>
+      <div class="actions bx-foot"><button class="btn primary" type="button" id="bxGo">Importar</button><button class="btn ghost" type="button" data-bxback>Voltar</button><button class="link" type="button" id="bxCols" style="margin-left:auto">Ajustar colunas</button></div>
+    </div>
+  </form>
+</dialog>
