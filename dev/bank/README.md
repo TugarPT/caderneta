@@ -16,3 +16,5 @@ Código-fonte de **Transações → Importar extrato** (também em Contas). O `i
 - **Chave** de cada linha = conta|data|cêntimos|descrição|nº (repetidas no mesmo dia contam). Fica em `tx.bk` (ou `xfer.bks`), por isso reimportar o mesmo período não duplica.
 - **Saldos**: linhas com data anterior ao dia em que o saldo da conta foi acertado não mexem no saldo (já estão lá dentro). Se o extrato tiver saldo, compara com a Caderneta e deixa acertar `acct.base`.
 - **Desfazer**: `localStorage["caderneta.bxLast"]` guarda os ids novos e o estado anterior do que mudou.
+- **Linhas iguais**: mudar a categoria ou a decisão (novo, ignorar, transferência) de uma linha muda também as outras com o mesmo nome e tipo (menos as já ligadas a um movimento).
+- **PDF da Revolut**: a secção "Transações pendentes" é ignorada; os valores vêm do bloco de números no fim da linha; o sinal vem da diferença de saldo (deteta se a ordem é crescente ou decrescente).
