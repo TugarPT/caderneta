@@ -1,0 +1,16 @@
+<div class="card cr-card" id="crCard">
+        <div class="cardhead"><div><h3>Regras automáticas <span class="chip neutral" id="crCount"></span></h3><p class="note">Quando a descrição tem uma palavra, a categoria escolhe-se sozinha: ao escrever um movimento e ao importar o extrato do banco.</p></div><button class="btn" type="button" id="crNew">+ Nova regra</button></div>
+        <div id="crList"></div>
+        <div id="crSugg"></div>
+      </div>
+      <div class="card sc-card" id="scCard">
+        <div class="cardhead"><div><h3>Subcategorias</h3><p class="note">Dividem uma categoria (Casa → Luz, Água, Gás). Nos orçamentos e relatórios somam sempre na categoria-mãe.</p></div></div>
+        <form class="sc-add" id="scAddF" novalidate>
+          <label for="scCat">Categoria<select id="scCat"></select></label>
+          <label for="scName">Nova subcategoria<input id="scName" maxlength="24" placeholder="Ex.: Luz" autocomplete="off"></label>
+          <button class="btn primary" type="submit">Adicionar</button>
+        </form>
+        <div class="sc-sug" id="scSug"></div>
+        <div id="scList"></div>
+      </div>
+      

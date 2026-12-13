@@ -1,0 +1,42 @@
+  <!-- INDEPENDÊNCIA FINANCEIRA (FIRE) -->
+  <section id="tab-fire" class="panel" role="tabpanel" tabindex="-1" hidden>
+    <div class="phead"><div><h1>Independência financeira</h1><p>Com que idade podes deixar de depender do salário, a partir do que gastas, poupas e já tens. Tudo a preços de hoje.</p></div></div>
+    <div class="card fi-ask" id="fiAsk" hidden>
+      <h2>Em que ano nasceste?</h2>
+      <p class="muted">É só para contar a idade. O resto vem dos teus movimentos e do património.</p>
+      <form id="fiAskF" class="fi-askf" novalidate><label for="fiAskY">Ano<input id="fiAskY" inputmode="numeric" maxlength="4" placeholder="Ex.: 1990" autocomplete="bday-year"></label><button class="btn primary" type="submit">Calcular</button></form>
+      <p class="note" id="fiAskNote"></p>
+    </div>
+    <div id="fiBody" hidden>
+      <div class="card fi-hero" id="fiHero" aria-live="polite"></div>
+      <div class="fi-kpis" id="fiKpis"></div>
+      <div class="fi-grid">
+        <div class="card fi-in">
+          <h3>Os teus números</h3>
+          <p class="note" style="margin:2px 0 12px">Os campos vazios usam o teu histórico (o valor em cinzento). Escreve por cima para experimentar.</p>
+          <form id="fiForm" novalidate>
+            <label for="fiBirth">Ano em que nasceste<input id="fiBirth" inputmode="numeric" maxlength="4" autocomplete="bday-year"></label>
+            <label for="fiExp">Quanto gastas por mês (€)<input id="fiExp" inputmode="decimal"><small class="fi-src" id="fiExpS"></small></label>
+            <label for="fiSave">Quanto poupas por mês (€)<input id="fiSave" inputmode="decimal"><small class="fi-src" id="fiSaveS"></small></label>
+            <label for="fiCap">Quanto já tens (€)<input id="fiCap" inputmode="decimal"><small class="fi-src" id="fiCapS"></small></label>
+            <div><span class="flabel" id="fiRetL">Rendimento por ano, já sem inflação</span><div class="fi-seg"><div class="segs" id="fiRetSeg" role="group" aria-labelledby="fiRetL"><button type="button" data-fr="3">3%</button><button type="button" data-fr="5">5%</button><button type="button" data-fr="7">7%</button></div><input id="fiRet" inputmode="decimal" aria-label="Rendimento real por ano (%)"></div><small class="fi-src">5% é o habitual para uma carteira de ações mundial (7% a render menos 2% de inflação).</small></div>
+            <div><span class="flabel" id="fiSwrL">Quanto tiras por ano do que juntaste</span><div class="fi-seg"><div class="segs" id="fiSwrSeg" role="group" aria-labelledby="fiSwrL"><button type="button" data-fs="3">3%</button><button type="button" data-fs="3.5">3,5%</button><button type="button" data-fs="4">4%</button></div><input id="fiSwr" inputmode="decimal" aria-label="Taxa de levantamento por ano (%)"></div><small class="fi-src">A regra dos 4%: tirar 4% por ano costuma durar 30 anos. Para reformas longas, 3 a 3,5% é mais seguro.</small></div>
+            <div class="actions"><button class="btn ghost" type="button" id="fiReset">Voltar ao meu histórico</button></div>
+          </form>
+        </div>
+        <div class="card fi-chart">
+          <div class="cardhead"><h3>Como cresce o que tens</h3></div>
+          <div class="legend" id="fiLeg"></div>
+          <div class="fi-svg" id="fiSvg"></div>
+          <p class="note" id="fiChartNote" style="margin:8px 0 0"></p>
+        </div>
+      </div>
+      <div class="card fi-what">
+        <div class="cardhead"><div><h3>E se poupares mais?</h3><p class="note" style="margin:2px 0 0">Arrasta para ver quanto mais cedo paras.</p></div></div>
+        <div class="fi-slider"><label for="fiExtra" class="sr-only">Poupar mais por mês</label><input type="range" id="fiExtra" min="0" max="1500" step="50" value="0"><output id="fiExtraO" for="fiExtra"></output></div>
+        <div class="fi-tbl" role="table" aria-label="Cenários de poupança" id="fiTbl"></div>
+      </div>
+      <p class="note fi-disc">Estimativa, não é garantia: os mercados sobem e descem, e o rendimento real de cada ano varia. O cálculo junta os juros todos os meses e soma a poupança do mês; não conta com impostos sobre mais-valias nem com a pensão da Segurança Social.</p>
+    </div>
+  </section>
+
