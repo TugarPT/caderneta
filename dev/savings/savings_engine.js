@@ -62,7 +62,9 @@ const RULES={
     conta:{name:"Conta poupança",periodM:12,basis:365,cap:true,early:"keep",liquid:true},
     dp:{name:"Depósito a prazo",periodM:0,basis:365,cap:false,early:"lose",termM:12},
     ct:{name:"Certificados do Tesouro",periodM:12,basis:"per",cap:false,early:"lose",redeemAfter:1,sched:true},
-    outro:{name:"Outro produto",periodM:12,basis:365,cap:true,early:"keep"}
+    outro:{name:"Outro produto",periodM:12,basis:365,cap:true,early:"keep"},
+    /* Robinhood: juro sobre o saldo, calculado por dia e pago todos os meses no saldo; sem retenção de IRS português */
+    rh:{name:"Robinhood",periodM:1,basis:365,cap:true,early:"keep",liquid:true,rate:5,irs:0,apy:true,mmf:true}
   }
 };
 const TAX={rate:28,regimes:{lib:"Taxa liberatória (retenção definitiva)",eng:"Englobamento (retenção por conta)",isento:"Sem retenção / outra taxa"}};
@@ -134,11 +136,11 @@ function runCaf(sub,ctx){
 /* ---------- produtos bancários e Certificados do Tesouro ---------- */
 /* p = {type, date, amount, rate, rates:[{d,r}], sched:[r1..rn], termM, periodM, basis, cap, early, irs, moves:[{d,a}], projRate} */
 function runBank(p,ctx){
-  const T=RULES.sav[p.type]||RULES.sav.outro,today=ctx.today,irs=num(p.irs)!==null?+p.irs:(num(ctx.irs)!==null?+ctx.irs:TAX.rate);
+  const T=RULES.sav[p.type]||RULES.sav.outro,today=ctx.today,irs=num(p.irs)!==null?+p.irs:num(T.irs)!==null?+T.irs:(num(ctx.irs)!==null?+ctx.irs:TAX.rate);
   const pm=num(p.periodM)!==null?+p.periodM:T.periodM,termM=num(p.termM)>0?+p.termM:(p.type==="dp"?T.termM:null);
   const basis=p.basis||T.basis,capz=p.cap!==undefined?!!p.cap:T.cap,early=p.early||T.early,start=p.date;
   const until=ctx.until||addMonths(today,12*16,"clamp"),end=termM?addMonths(start,termM,"clamp"):until;
-  const P0=+p.amount||0,hist=[{d:start,r:num(p.rate)}].concat((p.rates||[]).filter(x=>x&&x.d&&num(x.r)!==null).map(x=>({d:x.d,r:+x.r}))).sort((a,b)=>a.d.localeCompare(b.d));
+  const P0=+p.amount||0,hist=[{d:start,r:num(p.rate)}].concat(p.promoEnd&&num(p.rateAfter)!==null?[{d:p.promoEnd,r:+p.rateAfter}]:[],(p.rates||[]).filter(x=>x&&x.d&&num(x.r)!==null).map(x=>({d:x.d,r:+x.r}))).sort((a,b)=>a.d.localeCompare(b.d));
   const sched=(p.sched||[]).map(num);
   const rateAt=d=>{if(T.sched||p.type==="ct"){const y=Math.floor(ageYM(start,d).months/12);const v=sched[y];if(v!==null&&v!==undefined)return{r:v,kind:"utilizador"};
       const L=sched.filter(x=>x!==null).pop();return{r:L===undefined?null:L,kind:L===undefined?"desconhecida":"hipotetica"}}
@@ -148,7 +150,9 @@ function runBank(p,ctx){
   const moves=(p.moves||[]).filter(m=>m&&m.d&&num(m.a)!==null&&m.d>start&&m.d<end).slice().sort((a,b)=>a.d.localeCompare(b.d));
   const rchg=hist.map(h=>h.d).filter(d=>d>start&&d<end);
   let bal=P0,acc=0,t=start,mi=0,lost=0,accToday=null,prev=start,matured=null;const ev=[],pts=[{d:start,cap:bal,prin:P0,t:"sub"}];let prin=P0;
-  const seg=to=>{if(to<=t)return;const rr=rateAt(t).r;if(basis!=="per"&&rr!==null){
+  /* APY (taxa efetiva anual): juro diário à taxa nominal equivalente, para o ano render exatamente a APY com o crédito periódico */
+  const nPer=pm>0?12/pm:1,isApy=p.apy!==undefined?!!p.apy:!!T.apy,toNom=x=>x===null||!isApy?x:nPer*(Math.pow(1+x/100,1/nPer)-1)*100;
+  const seg=to=>{if(to<=t)return;const rr=toNom(rateAt(t).r);if(basis!=="per"&&rr!==null){
       if(accToday===null&&t<=today&&to>today)accToday=acc+bal*rr/100*days(t,today)/basis;
       acc+=bal*rr/100*days(t,to)/basis}t=to};
   for(let k=0;k<B.length;k++){const b=B[k],bStart=prev,balStart=bal;
@@ -202,8 +206,8 @@ function englobamento(grossYear,withheld,marginal){const g=+grossYear||0,w=+with
    Reforços: um por mês, do mês 1 ao último mês do prazo (12×anos − 1 reforços).
    Modo cafF: cada reforço é uma nova subscrição da Série F, com a sua data, prémios de permanência e trimestres próprios;
    a taxa base hipotética é limitada a 0%–2,50%. Modo rate: um só saldo, juros a 1/12 da taxa por mês, creditados (líquidos) a cada compM meses. */
-function simulate(sc){const Y=Math.max(1,Math.min(40,Math.round(+sc.years||1))),start=sc.start,end=addMonths(start,Y*12,"clamp"),irs=num(sc.irs)!==null?+sc.irs:TAX.rate;
-  const P0=Math.max(0,+sc.P0||0),M=Math.max(0,+sc.monthly||0),N=Y*12;
+function simulate(sc){const N=+sc.months>0?Math.max(1,Math.min(480,Math.round(+sc.months))):Math.max(1,Math.min(40,Math.round(+sc.years||1)))*12,start=sc.start,end=addMonths(start,N,"clamp"),irs=num(sc.irs)!==null?+sc.irs:TAX.rate;
+  const P0=Math.max(0,+sc.P0||0),M=Math.max(0,+sc.monthly||0);
   const contrib=[{d:start,a:P0}];for(let m=1;m<N;m++)if(M>0)contrib.push({d:addMonths(start,m,"clamp"),a:M});
   const invested=r2(contrib.reduce((s,c)=>s+c.a,0)),months=Array.from({length:N+1},(_,m)=>addMonths(start,m,"clamp"));
   let gross=0,tax=0,series;
@@ -212,8 +216,9 @@ function simulate(sc){const Y=Math.max(1,Math.min(40,Math.round(+sc.years||1))),
     series=months.map(d=>({d,value:r2(runs.reduce((s,r)=>s+wealthAt(r,d),0)),inv:r2(contrib.filter(c=>c.d<=d).reduce((s,c)=>s+c.a,0))}));
     const final=r2(runs.reduce((s,r)=>s+wealthAt(r,end),0));gross=r2(gross);tax=r2(tax);
     return{invested,gross,tax,net:r2(gross-tax),final,series,subs:runs.length,base,end,reforcos:contrib.length-1}}
-  const r=Math.max(0,+sc.rate||0),cm=Math.max(1,Math.round(+sc.compM||1));let bal=0,acc=0;series=[];
-  for(let m=0;m<=N;m++){if(m>0){acc+=bal*r/100/12;if(m%cm===0||m===N){const g=r2(acc),t=r2(g*irs/100);gross+=g;tax+=t;bal=r2(bal+g-t);acc=0}}
+  /* modo rh (Robinhood): taxa APY, crédito mensal → juro mensal (1+APY)^(1/12)−1 */
+  const apy=sc.mode==="rh",r=Math.max(0,+sc.rate||0),cm=apy?1:Math.max(1,Math.round(+sc.compM||1)),mr=apy?Math.pow(1+r/100,1/12)-1:r/100/12;let bal=0,acc=0;series=[];
+  for(let m=0;m<=N;m++){if(m>0){acc+=bal*mr;if(m%cm===0||m===N){const g=r2(acc),t=r2(g*irs/100);gross+=g;tax+=t;bal=r2(bal+g-t);acc=0}}
     if(m<N){const c=m===0?P0:M;bal=r2(bal+c)}
     series.push({d:months[m],value:bal,inv:r2(m===0?P0:P0+M*Math.min(m,N-1))})}
   series[N].inv=invested;gross=r2(gross);tax=r2(tax);

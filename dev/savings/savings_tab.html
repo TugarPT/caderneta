@@ -70,7 +70,7 @@
       <div class="sv-sim">
         <form class="card sv-simf" id="svSimForm" novalidate>
           <div class="cardhead" style="margin-bottom:4px"><h3>Cenário</h3><span class="chip warn">hipotético</span></div>
-          <label for="svSimMode">Produto<select id="svSimMode"><option value="cafF">Certificados de Aforro Série F (cada reforço é uma subscrição)</option><option value="rate">Taxa fixa (conta poupança, depósito…)</option></select></label>
+          <label for="svSimMode">Produto<select id="svSimMode"><option value="cafF">Certificados de Aforro Série F (cada reforço é uma subscrição)</option><option value="rate">Taxa fixa (conta poupança, depósito…)</option><option value="rh">Robinhood (rendimento APY, juros todos os meses)</option></select></label>
           <div class="row2">
             <label for="svSimP0">Capital inicial (€)<input id="svSimP0" inputmode="decimal" value="5000"></label>
             <label for="svSimM">Reforço mensal (€)<input id="svSimM" inputmode="decimal" value="200"></label>
@@ -80,7 +80,7 @@
             <label for="svSimIrs">IRS (%)<input id="svSimIrs" inputmode="decimal" value="28"></label>
           </div>
           <div class="row2">
-            <label for="svSimY">Duração (anos)<input id="svSimY" type="number" min="1" max="40" step="1" value="10"></label>
+            <label for="svSimY">Prazo<span style="display:flex;gap:8px"><input id="svSimY" type="number" min="1" max="480" step="1" value="10" style="flex:1;min-width:0"><select id="svSimYU" aria-label="Unidade do prazo" style="width:auto"><option value="y">anos</option><option value="m">meses</option></select></span></label>
             <label for="svSimStart">Início<input id="svSimStart" type="date"></label>
           </div>
           <label for="svSimC" id="svSimCL" hidden>Os juros são creditados<select id="svSimC"><option value="1">todos os meses</option><option value="3" selected>de 3 em 3 meses</option><option value="6">de 6 em 6 meses</option><option value="12">uma vez por ano</option></select></label>
