@@ -83,6 +83,10 @@
             <label for="svSimY">Prazo<span style="display:flex;gap:8px"><input id="svSimY" type="number" min="1" max="480" step="1" value="10" style="flex:1;min-width:0"><select id="svSimYU" aria-label="Unidade do prazo" style="width:auto"><option value="y">anos</option><option value="m">meses</option></select></span></label>
             <label for="svSimStart">Início<input id="svSimStart" type="date"></label>
           </div>
+          <div class="row2" id="svSimPromoW" hidden>
+            <label for="svSimPM">Promoção dura (meses, opcional)<input id="svSimPM" type="number" min="1" max="480" step="1" placeholder="sem fim"></label>
+            <label for="svSimRA">Taxa depois (APY, %)<input id="svSimRA" inputmode="decimal" placeholder="Ex.: 2"></label>
+          </div>
           <label for="svSimC" id="svSimCL" hidden>Os juros são creditados<select id="svSimC"><option value="1">todos os meses</option><option value="3" selected>de 3 em 3 meses</option><option value="6">de 6 em 6 meses</option><option value="12">uma vez por ano</option></select></label>
           <p class="note" id="svSimHelp" style="margin:0"></p>
           <p class="sv-err" id="svSimErr" role="alert" hidden></p>
@@ -93,6 +97,7 @@
           <div class="sv-tiles" id="svSimOut"></div>
           <div class="sv-legend" aria-hidden="true"><span><i style="border-top-color:var(--accent)"></i>Valor simulado</span><span><i class="l-inv"></i>Dinheiro investido</span></div>
           <div class="sv-chart" id="svSimChart"></div>
+          <details class="sv-simrows" id="svSimRowsW" hidden><summary>Ver mês a mês</summary><div class="sv-tablewrap"><table class="sv-table" id="svSimRows"></table></div><button class="link more" type="button" id="svSimMore" hidden>Ver todos os meses</button></details>
         </div>
       </div>
       <div class="card" id="svCmpCard" hidden>
