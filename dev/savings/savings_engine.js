@@ -217,12 +217,15 @@ function simulate(sc){const N=+sc.months>0?Math.max(1,Math.min(480,Math.round(+s
     const final=r2(runs.reduce((s,r)=>s+wealthAt(r,end),0));gross=r2(gross);tax=r2(tax);
     return{invested,gross,tax,net:r2(gross-tax),final,series,subs:runs.length,base,end,reforcos:contrib.length-1}}
   /* modo rh (Robinhood): taxa APY, crédito mensal → juro mensal (1+APY)^(1/12)−1 */
-  const apy=sc.mode==="rh",r=Math.max(0,+sc.rate||0),cm=apy?1:Math.max(1,Math.round(+sc.compM||1)),mr=apy?Math.pow(1+r/100,1/12)-1:r/100/12;let bal=0,acc=0;series=[];
-  for(let m=0;m<=N;m++){if(m>0){acc+=bal*mr;if(m%cm===0||m===N){const g=r2(acc),t=r2(g*irs/100);gross+=g;tax+=t;bal=r2(bal+g-t);acc=0}}
-    if(m<N){const c=m===0?P0:M;bal=r2(bal+c)}
+  /* promoção: os primeiros promoM meses à taxa indicada, depois rateAfter */
+  const apy=sc.mode==="rh",r=Math.max(0,+sc.rate||0),cm=apy?1:Math.max(1,Math.round(+sc.compM||1)),pM=apy&&+sc.promoM>0&&num(sc.rateAfter)!==null?Math.round(+sc.promoM):0,rA=Math.max(0,+sc.rateAfter||0);
+  const rateM=m=>pM&&m>pM?rA:r,mrOf=x=>apy?Math.pow(1+x/100,1/12)-1:x/100/12;let bal=0,acc=0,open=0,lastDep=0,mG=0,mT=0;series=[];const rows=[];
+  for(let m=0;m<=N;m++){if(m>0){open=bal;acc+=bal*mrOf(rateM(m));mG=0;mT=0;if(m%cm===0||m===N){const g=r2(acc),t=r2(g*irs/100);gross+=g;tax+=t;bal=r2(bal+g-t);acc=0;mG=g;mT=t}
+      rows.push({m,d:months[m],dep:lastDep,open:r2(open-lastDep),gross:mG,tax:mT,close:bal,rate:rateM(m)})}
+    if(m<N){const c=m===0?P0:M;bal=r2(bal+c);lastDep=c}
     series.push({d:months[m],value:bal,inv:r2(m===0?P0:P0+M*Math.min(m,N-1))})}
-  series[N].inv=invested;gross=r2(gross);tax=r2(tax);
-  return{invested,gross,tax,net:r2(gross-tax),final:bal,series,subs:1,end,reforcos:contrib.length-1}}
+  series[N].inv=invested;gross=r2(gross);tax=r2(tax);const day0=r2(P0*(apy?Math.pow(1+r/100,1/365)-1:r/100/365));
+  return{invested,gross,tax,net:r2(gross-tax),final:bal,series,subs:1,end,reforcos:contrib.length-1,rows,day0,promoM:pM&&pM<N?pM:0,promoEnd:pM&&pM<N?months[pM]:null}}
 
 /* ---------- integração com o IGCP: interpretar texto da página (colado pelo utilizador ou obtido por fetch) ---------- */
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];

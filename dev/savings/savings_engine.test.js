@@ -224,3 +224,16 @@ test("simulador: modo Robinhood (APY mensal) e prazo em meses",()=>{
   const h=SE.simulate({mode:"rh",P0:1000,monthly:0,rate:5,irs:0,months:6,start:"2026-01-01"});
   assert.equal(h.end,"2026-07-01");assert.ok(Math.abs(h.final-1000*Math.sqrt(1.05))<0.05);
 });
+
+test("simulador Robinhood: promoção acaba, tabela mês a mês e rendimento por dia",()=>{
+  const s=SE.simulate({mode:"rh",P0:1000,monthly:100,rate:5,irs:0,months:12,promoM:6,rateAfter:2,start:"2026-01-01"});
+  assert.equal(s.rows.length,12);assert.equal(s.promoEnd,"2026-07-01");
+  assert.equal(s.rows[5].rate,5);assert.equal(s.rows[6].rate,2);
+  // mês 1: 1000 × (1,05^(1/12) − 1) = 4,07 · mês 2 começa com o reforço de 100
+  assert.deepEqual([s.rows[0].open,s.rows[0].dep,s.rows[0].gross,s.rows[0].close],[0,1000,4.07,1004.07]);
+  assert.equal(s.rows[1].dep,100);assert.equal(s.rows[1].open,1004.07);
+  s.rows.forEach(x=>assert.equal(x.close,Math.round((x.open+x.dep+x.gross-x.tax)*100)/100));
+  assert.equal(s.day0,0.13);          // 1000 × (1,05^(1/365) − 1) = 0,134
+  const sem=SE.simulate({mode:"rh",P0:1000,monthly:100,rate:5,irs:0,months:12,start:"2026-01-01"});
+  assert.ok(sem.final>s.final);
+});
