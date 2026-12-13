@@ -92,3 +92,6 @@ test("PDF tipo Revolut: secção pendentes ignorada, colunas retirado/recebido, 
   const L=BK.lines(t,2026);
   assert.deepEqual(L.map(e=>e.amt),[50,-20,-10]);assert.equal(BK.endBalance(L).bal,21);
   assert.equal(BK.pretty(L[0].desc),"Carregamento com cartão *1111")});
+test("saldo final não depende da ordem da lista",()=>{
+  const L=[{date:"2026-12-12",amt:-.35,bal:24.43,row:2},{date:"2026-12-01",amt:20,bal:20.42,row:0},{date:"2026-12-12",amt:-.35,bal:24.08,row:3},{date:"2026-12-05",amt:4.36,bal:24.78,row:1}];
+  assert.equal(BK.endBalance(L).bal,24.08)});

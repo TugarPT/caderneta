@@ -178,7 +178,7 @@ function signs(out){
   return out}
 
 /* saldo final do extrato: confere a ordem pelo saldo corrido */
-function endBalance(list){const L=list.filter(e=>e.bal!=null);if(L.length<1)return null;
+function endBalance(list){const L=list.filter(e=>e.bal!=null).sort((a,b)=>(a.row??0)-(b.row??0));if(L.length<1)return null;
   const asc=L.slice(1).filter((e,i)=>Math.abs(L[i].bal+e.amt-e.bal)<.011).length,desc=L.slice(1).filter((e,i)=>Math.abs(e.bal+L[i].amt-L[i].bal)<.011).length;
   let last;if(asc>desc)last=L[L.length-1];else if(desc>asc)last=L[0];
   else{const s=L.slice().sort((a,b)=>a.date.localeCompare(b.date));if(s[0].date===s[s.length-1].date&&L.length>1)return null;last=L[0].date>=L[L.length-1].date?L[0]:L[L.length-1]}
