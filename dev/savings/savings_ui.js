@@ -44,11 +44,18 @@ function svFlows(){const A=svAll();if(A.flows)return A.flows;const t=A.t,out=[],
     if(r.matured)add(o.acct,r.matured.v,r.matured.d)});
   return A.flows=out}
 const svFx=a=>svFlows().filter(f=>f.acct===a.id&&f.at>(a.baseAt||0)).reduce((s,f)=>s+f.a,0);
-const svSavValue=d=>svAll().sav.reduce((s,x)=>s+SE.valueAt(x.r.points,d),0);
+/* produtos Robinhood como posições de Investimentos (sub-aba Robinhood); ver robinhood_inv_patch.py */
+function rhInvs(){try{return svAll().sav.filter(x=>x.doc.type==="rh").map(({doc:p,r})=>{const t=todayISO(),v=SE.wealthAt(r,t),open=!r.closed&&v>0,acc=r.accrued||0,irs=r.events.length?r.events[0].irs:0,rt=svCurRate(r);
+  return{id:"rh:"+p.id,kind:"inv",rh:p.id,name:p.name||"Robinhood",ticker:"",cls:"Fundo monetário",qty:open?1:0,cost:open?svR2(v):0,price:open?svR2(v+acc*(1-irs/100)):0,buyDate:p.date,
+    expRet:rt&&rt.gross!=null?rt.gross:+p.rate||0,income:svR2(r.netToDate||0),realized:0,soldCost:0,sales:[],demo:!!p.demo,updated:t,rhK:{rate:rt?rt.gross:p.rate,next:r.next,acc,pr:svR2(r.points.length?SE.principalAt(r.points,t):0)}}})}catch(e){console.error(e);return[]}}
+/* sem rhOnly: valor dos produtos que a carteira de Investimentos ainda não inclui */
+const svSavValue=(d,noRh)=>svAll().sav.filter(x=>!(noRh&&x.doc.type==="rh")).reduce((s,x)=>s+SE.valueAt(x.r.points,d),0);
 /* património: valor dos produtos que não são Certificados de Aforro (esses já entram como posição em Investimentos) */
 nwAt=(f=>function(e,C){const r=f(e,C),t=todayISO();
   try{if(C.ac&&C.ac.length&&e<t){const ids=new Set(C.ac.map(a=>a.id));r.liq-=svFlows().filter(x=>ids.has(x.acct)&&x.d>e&&x.d<=t).reduce((s,x)=>s+x.a,0)}
-    r.port+=svSavValue(e<t?e:t)}catch(err){console.error(err)}return r})(nwAt);
+    let sn=null;if(e<t)for(const x of C.snaps||[]){if(x.date<=e)sn=x;else break}
+    if(e<t&&!sn)r.port-=(C.live||[]).filter(i=>i.rh&&i.buyDate&&i.buyDate<=e).reduce((a,i)=>a+(+i.qty||0)*(+i.cost||0),0);
+    r.port+=svSavValue(e<t?e:t,e>=t||!!(sn&&sn.rh))}catch(err){console.error(err)}return r})(nwAt);
 
 /* ---------- agregados ---------- */
 function svAgg(){const A=svAll(),t=A.t,L=A.all,q=SE.addMonths(t,-3,"clamp");

@@ -309,6 +309,7 @@ body.privacy .big,body.privacy .kpi .v,body.privacy .tx .a,body.privacy .pos-h .
 #tab-investimentos[data-isub="xtb"] [data-isp]:not([data-isp~="xtb"]),
 #tab-investimentos[data-isub="caf"] [data-isp]:not([data-isp~="caf"]),
 #tab-investimentos[data-isub="outras"] [data-isp]:not([data-isp~="outras"]),
+#tab-investimentos[data-isub="rh"] [data-isp]:not([data-isp~="rh"]),
 #tab-investimentos[data-isub="vendas"] [data-isp]:not([data-isp~="vendas"]){display:none!important}
 .srcs{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .src{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface-2);border:1px solid transparent;border-radius:12px;padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s}
@@ -1838,6 +1839,7 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
       <button type="button" role="tab" id="isub-resumo" data-isub="resumo" aria-selected="true">Resumo</button>
       <button type="button" role="tab" id="isub-xtb" data-isub="xtb" aria-selected="false" tabindex="-1">XTB<span class="n"></span></button>
       <button type="button" role="tab" id="isub-caf" data-isub="caf" aria-selected="false" tabindex="-1"><span><span class="lg">Certificados de </span>Aforro</span><span class="n"></span></button>
+      <button type="button" role="tab" id="isub-rh" data-isub="rh" aria-selected="false" tabindex="-1">Robinhood<span class="n"></span></button>
       <button type="button" role="tab" id="isub-outras" data-isub="outras" aria-selected="false" tabindex="-1" hidden>Outras<span class="n"></span></button>
       <button type="button" role="tab" id="isub-vendas" data-isub="vendas" aria-selected="false" tabindex="-1" hidden>Vendas<span class="n"></span></button>
     </div>
@@ -1848,7 +1850,7 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
         <div class="sub" id="iSub"></div>
       </div>
       <div class="hero-side">
-        <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" id="pxBtn" hidden>Atualizar preços</button><button class="btn primary" type="button" id="xtbBtn" data-isp="xtb">Importar extrato XTB</button><button class="btn primary" type="button" id="invNew" data-isp="resumo outras">+ Nova posição</button></div>
+        <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" id="pxBtn" hidden>Atualizar preços</button><button class="btn primary" type="button" id="xtbBtn" data-isp="xtb">Importar extrato XTB</button><button class="btn primary" type="button" id="invNew" data-isp="resumo outras">+ Nova posição</button><button class="btn primary" type="button" data-isp="rh" data-svnew="sav" data-svtype="rh">+ Robinhood</button></div>
         <input type="file" id="xtbFile" accept=".xlsx,.xls,.csv" hidden>
         <p class="note" id="iFresh"></p>
       </div>
@@ -1912,7 +1914,7 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
       </div>
       <div class="caf-sum" id="cafSum"></div>
     </div>
-    <div class="card" style="margin-top:16px" id="invPos" data-isp="xtb caf outras">
+    <div class="card" style="margin-top:16px" id="invPos" data-isp="xtb caf rh outras">
       <div class="listhead">
         <h3>Posições</h3>
         <div class="filters">
@@ -3094,7 +3096,7 @@ return{norm,hit,find,sorted,affected,changes,key,suggest,subsOf,suggestions,spli
 })();
 const OUT_CATS=[["Casa","#3b6fd8"],["Supermercado","#2f9e7a"],["Restauração","#e0803a"],["Transportes","#8a62d6"],["Contas","#3a9dc0"],["Saúde","#c9497a"],["Lazer","#cf9f22"],["Compras","#9a7b5c"],["Subscrições","#6f8a3c"],["Educação","#5a7fa8"],["Combustível","#d4572e"],["Viagens","#1f9bb0"],["Vestuário","#b5559c"],["Beleza","#d97aa6"],["Desporto","#4f9d3a"],["Animais","#a5753a"],["Crianças","#e2a83a"],["Presentes","#d6455d"],["Tecnologia","#3d7f9e"],["Seguros","#4a6fa5"],["Impostos","#6b5b95"],["Comissões","#5d6b7a"],["Doações","#c77d4a"],["Investimento","#0f8b8d"],["Créditos","#b4532a"],["Outros","#7c8597"]];
 const IN_CATS=[["Salário","#13875f"],["Freelance","#2f9e7a"],["Rendas","#3a9dc0"],["Dividendos","#3b6fd8"],["Reembolsos","#cf9f22"],["Subsídios","#0f9f8f"],["Prémios","#8a62d6"],["Juros","#5a7fa8"],["Vendas","#e0803a"],["Ofertas","#c9497a"],["Outros","#7c8597"]];
-const INV_CLASSES=[["ETF","#3b6fd8"],["Ações","#8a62d6"],["Obrigações","#3a9dc0"],["Certificados / Depósitos","#2f9e7a"],["PPR","#cf9f22"],["Cripto","#e0803a"],["Outro","#7c8597"]];
+const INV_CLASSES=[["ETF","#3b6fd8"],["Ações","#8a62d6"],["Obrigações","#3a9dc0"],["Certificados / Depósitos","#2f9e7a"],["PPR","#cf9f22"],["Cripto","#e0803a"],["Fundo monetário","#14a37f"],["Outro","#7c8597"]];
 /* money sent to investments (XTB, Aforro...) is an "out" with category Investimento; it leaves the account but is not spending unless S.invExp */
 const INV_CAT="Investimento",INV_RX=/\bxtb\b|trading ?212|degiro|interactive brokers|\bibkr\b|certificados? de aforro|\baforro\b/i;
 const isOut=t=>t.type==="out"&&(S.invExp||t.cat!==INV_CAT),isInvOut=t=>t.type==="out"&&t.cat===INV_CAT;
@@ -3193,7 +3195,7 @@ const pct2=v=>v.toFixed(2).replace(".",",")+"%";
 function cafInv(c){const k=cafCalc(c,cafBase()),open=(+c.amount||0)>0;
   return{id:"caf:"+c.id,kind:"inv",caf:c.id,name:"Aforro · Série "+(c.serie||"F"),ticker:"",cls:"Certificados / Depósitos",qty:open?1:0,cost:+c.amount||0,price:open?Math.round(k.v*100)/100:0,
     buyDate:c.date,expRet:Math.round(k.cur.gross*72)/100,income:0,realized:+c.realized||0,soldCost:+c.soldCost||0,sales:c.sales||[],demo:!!c.demo,updated:todayISO(),cafK:k}}
-const invs=()=>[...S.items.values()].filter(o=>o.kind==="inv").concat(cafs().map(cafInv));
+const invs=()=>[...S.items.values()].filter(o=>o.kind==="inv").concat(cafs().map(cafInv),rhInvs());
 const settings=()=>Object.assign({goal:20,opening:0},S.items.get("settings")||{});
 const portValue=()=>invs().reduce((s,i)=>s+(+i.qty||0)*(+i.price||0),0);
 const portCost=()=>invs().reduce((s,i)=>s+(+i.qty||0)*(+i.cost||0),0);
@@ -4457,7 +4459,7 @@ function notifList(h){
     if(k.B&&k.spent>k.B)add({id:`stay:${s.id}:over`,type:"stay",lvl:"bad",date:today,tile:tl,title:`${nm}: passaste o dinheiro posto de parte`,sub:`Gastaste ${eur0(k.spent)} de ${eur0(k.B)}`,go:"estadias"});
     else if(k.B&&k.fc>k.B*1.02)add({id:`stay:${s.id}:pace`,type:"stay",lvl:"warn",date:today,tile:tl,title:`${nm}: ao ritmo atual não chega`,sub:`Vais gastar ${eur0(k.fc)} de ${eur0(k.B)} · ${eur0(k.canDay)} por dia até ao fim`,go:"estadias"});
     if(ntIn(s.to)<=2)add({id:`stay:${s.id}:end:${s.to}`,type:"stay",lvl:"info",date:s.to,tile:tl,title:`${nm} acaba ${ntWhen(s.to)}`,sub:stayLeftTxt(k)||`dia ${k.el} de ${k.total}`,go:"estadias"})});
-  if(ntOn("px")){const old=plus(-30),P=invs().filter(i=>!i.caf&&!i.demo&&(+i.qty||0)>0&&(!i.updated||i.updated<old));
+  if(ntOn("px")){const old=plus(-30),P=invs().filter(i=>!i.caf&&!i.rh&&!i.demo&&(+i.qty||0)>0&&(!i.updated||i.updated<old));
     if(P.length)add({id:"px:"+M,type:"px",lvl:"info",date:today,tile:ntTile("px","#0f8b8d"),title:`${P.length} ${P.length===1?"posição com o preço":"posições com o preço"} de há mais de 30 dias`,sub:P.slice(0,3).map(i=>i.name).join(", ")+(P.length>3?"…":""),go:"inv"})}
   if(ntOn("bk")&&S.mode==="local"&&[...S.items.values()].some(o=>!o.demo&&o.kind&&o.kind!=="settings")){let t="";try{t=localStorage.getItem("caderneta.backupAt")||""}catch(e){}
     const age=t?(Date.now()-Date.parse(t))/864e5:Infinity;
@@ -4971,8 +4973,8 @@ $("#sellForm").addEventListener("submit",e=>{e.preventDefault();const i=S.items.
 let snapT=null;
 function queueSnap(){clearTimeout(snapT);snapT=setTimeout(()=>{
   const live=invs().filter(i=>!i.demo),val=live.reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0),inv=live.reduce((a,i)=>a+(+i.qty||0)*(+i.cost||0),0),d=todayISO(),id="snap-"+d;
-  const old=S.items.get(id);if(old&&Math.abs(old.val-val)<.005&&Math.abs(old.inv-inv)<.005)return;
-  Store.put({id,kind:"snap",date:d,val:Math.round(val*100)/100,inv:Math.round(inv*100)/100})},1500)}
+  const old=S.items.get(id);if(old&&old.rh&&Math.abs(old.val-val)<.005&&Math.abs(old.inv-inv)<.005)return;
+  Store.put({id,kind:"snap",date:d,val:Math.round(val*100)/100,inv:Math.round(inv*100)/100,rh:1})},1500)}
 S.evo=12;
 function renderEvo(){
   document.querySelectorAll("#evoSeg button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.evo===S.evo)));
@@ -5039,20 +5041,21 @@ function posCard(i,s){
   const clsC=clsColor(i.cls);
   return `<article class="pos${s.closed?" closed":""}">
     <div class="pos-h">${clsTile(i.cls,"ic")}<div><b>${esc(i.name)}${i.demo?'<span class="demo-tag">exemplo</span>':""}</b><small>${esc([i.ticker,i.cls].filter(Boolean).join(" · "))}${i.buyDate?" · desde "+esc(i.buyDate.split("-").reverse().join("/")):""}</small></div>
-    <div class="r">${s.closed?`<b>${seur(s.real)}</b><small>posição fechada</small>`:`<b>${eur(s.val)}</b><small>${i.caf?"subscrito "+eur0(s.cost):NUM.format(s.qty)+" × "+eur(s.price)}</small>`}</div></div>
+    <div class="r">${s.closed?`<b>${seur(s.real)}</b><small>posição fechada</small>`:`<b>${eur(s.val)}</b><small>${i.rh?"APY "+pct2(+i.rhK.rate||0):i.caf?"subscrito "+eur0(s.cost):NUM.format(s.qty)+" × "+eur(s.price)}</small>`}</div></div>
     <div class="pos-g">
       ${s.closed||!i.caf?"":`<div><span class="k">Taxa deste ano</span><span class="val">${pct2(i.cafK.cur.gross)}</span><small>${pct2(i.cafK.cur.gross*.72)} líquida${i.cafK.cur.prem?" · inclui prémio "+pct2(i.cafK.cur.prem):""}</small></div><div><span class="k">Próximos juros</span><span class="val">${i.cafK.next?"+ "+eur(i.cafK.nextNet):"—"}</span><small>${i.cafK.next?"a "+i.cafK.next.split("-").reverse().join("/"):"chegou ao fim do prazo"}</small></div>`}
-      ${s.closed||i.caf?"":`<div><span class="k">Preço atual</span><input class="price" data-price="${esc(i.id)}" value="${numStr(i.price)}" inputmode="decimal" aria-label="Preço atual de ${esc(i.name)}"><small>${i.pxSrc&&i.pxAt?"mercado · "+agoT(i.pxAt)+(i.chg!=null&&isFinite(i.chg)?`<span class="pxchg" style="color:${i.chg>=0?"var(--in)":"var(--out)"}">${spct(i.chg)}</span>`:""):i.updated?"escrito por ti "+ago(i.updated):""}</small></div>`}
+      ${s.closed||!i.rh?"":`<div><span class="k">Depositado</span><span class="val">${eur(i.rhK.pr)}</span><small>sem os juros</small></div><div><span class="k">Próximos juros</span><span class="val">${i.rhK.next?"+ "+eur(i.rhK.next.net):"—"}</span><small>${i.rhK.next?"a "+dmy(i.rhK.next.date)+" (estimativa)":""}</small></div>`}
+      ${s.closed||i.caf||i.rh?"":`<div><span class="k">Preço atual</span><input class="price" data-price="${esc(i.id)}" value="${numStr(i.price)}" inputmode="decimal" aria-label="Preço atual de ${esc(i.name)}"><small>${i.pxSrc&&i.pxAt?"mercado · "+agoT(i.pxAt)+(i.chg!=null&&isFinite(i.chg)?`<span class="pxchg" style="color:${i.chg>=0?"var(--in)":"var(--out)"}">${spct(i.chg)}</span>`:""):i.updated?"escrito por ti "+ago(i.updated):""}</small></div>`}
       <div><span class="k">Lucro real</span><span class="val" style="color:${s.real>0?"var(--in)":s.real<0?"var(--out)":"inherit"}">${seur(s.real)}</span><small>${s.income||s.realized?"no bolso: "+[s.income?eur0(s.income)+" rend.":"",s.realized?seur0(s.realized)+" vendas":""].filter(Boolean).join(" + "):"ainda nada no bolso"}</small></div>
-      ${s.closed?"":`<div><span class="k">Lucro potencial</span><span class="val" style="color:${s.unreal>=0?"var(--in)":"var(--out)"}">${seur(s.unreal)}</span><small>${spct(s.upct)} · ${i.caf?"juros já somados, recebes ao resgatar":"se vendesses hoje"}</small></div>`}
-      ${i.caf?"":`<div><span class="k">Lucro esperado</span><span class="val">${s.exp==null?"—":seur(s.exp)}</span><small>${s.t!=null?"em "+ago(i.buyDate).replace("há ",""):"falta a data de compra"}</small></div>`}
+      ${s.closed?"":`<div><span class="k">Lucro potencial</span><span class="val" style="color:${s.unreal>=0?"var(--in)":"var(--out)"}">${seur(s.unreal)}</span><small>${spct(s.upct)} · ${i.rh?"juros a correr, creditados no fim do mês":i.caf?"juros já somados, recebes ao resgatar":"se vendesses hoje"}</small></div>`}
+      ${i.caf||i.rh?"":`<div><span class="k">Lucro esperado</span><span class="val">${s.exp==null?"—":seur(s.exp)}</span><small>${s.t!=null?"em "+ago(i.buyDate).replace("há ",""):"falta a data de compra"}</small></div>`}
       <div><span class="k">Retorno anual</span><span class="val" style="color:${s.cagr==null?"inherit":s.cagr>=s.r?"var(--in)":"var(--warn)"}">${s.cagr==null?"—":spct(s.cagr)}</span><small>${s.cagr==null?"precisa de 3 meses":"esperavas "+pct(s.r)}</small></div>
       ${s.closed?"":`<div><span class="k">Próximos 12 meses</span><span class="val">${seur0(s.fwd)}</span><small>se render o esperado</small></div>`}
-      ${s.closed||i.caf?"":`<div><span class="k">Preço médio</span><span class="val">${eur(s.cost)}</span><small>investiste ${eur0(s.inv)}</small></div>`}
+      ${s.closed||i.caf||i.rh?"":`<div><span class="k">Preço médio</span><span class="val">${eur(s.cost)}</span><small>investiste ${eur0(s.inv)}</small></div>`}
     </div>
-    ${i.caf?"":planBar(s)}
+    ${i.caf||i.rh?"":planBar(s)}${i.rh?svRhNote(S.items.get(i.rh)||{}):""}
     <div class="pos-f"><span class="chip neutral" style="font-family:var(--f-body)"><i class="dot" style="background:${clsC}"></i>${esc(i.cls)}</span>
-      <div class="actions">${i.caf?`<button class="del edit" data-cafedit="${esc(i.caf)}">Editar</button>${s.closed?"":`<button class="del edit" data-cafsell="${esc(i.caf)}">Resgatar</button>`}<button class="del" data-cafdel="${esc(i.caf)}">Apagar</button>`:`<button class="del edit" data-edit="${esc(i.id)}">Editar</button>${s.closed?"":`<button class="del edit" data-buy="${esc(i.id)}">Comprar</button><button class="del edit" data-sell="${esc(i.id)}">Vender</button>`}<button class="del" data-idel="${esc(i.id)}">Apagar</button>`}</div></div>
+      <div class="actions">${i.rh?`<button class="del edit" data-svdet="${esc(i.rh)}">Detalhe</button>${s.closed?"":`<button class="del edit" data-svred="${esc(i.rh)}">Depositar / levantar</button>`}<button class="del edit" data-svedit="${esc(i.rh)}">Editar</button>`:i.caf?`<button class="del edit" data-cafedit="${esc(i.caf)}">Editar</button>${s.closed?"":`<button class="del edit" data-cafsell="${esc(i.caf)}">Resgatar</button>`}<button class="del" data-cafdel="${esc(i.caf)}">Apagar</button>`:`<button class="del edit" data-edit="${esc(i.id)}">Editar</button>${s.closed?"":`<button class="del edit" data-buy="${esc(i.id)}">Comprar</button><button class="del edit" data-sell="${esc(i.id)}">Vender</button>`}<button class="del" data-idel="${esc(i.id)}">Apagar</button>`}</div></div>
   </article>`;
 }
 function renderInv(){
@@ -5146,10 +5149,10 @@ $("#cafSellForm").addEventListener("submit",e=>{e.preventDefault();const c=S.ite
 /* ---------- Investimentos: sub-abas e vendas ---------- */
 S.isub=(()=>{try{return localStorage.getItem("caderneta.isub")||"resumo"}catch(e){return "resumo"}})();
 S.slSrc="all";S.slYear="all";S.slSort="date";
-const invSrc=i=>i.caf?"caf":i.source==="xtb"?"xtb":"outras";
-const SRC={xtb:{n:"XTB",c:"#e2342d",ic:'<path d="M4 17l5-5 4 4 7-7"/><path d="M15 9h5v5"/>'},caf:{n:"Certificados de Aforro",c:"#1f9d6b",ic:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/>'},outras:{n:"Outras posições",c:"#8a62d6",ic:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'}};
+const invSrc=i=>i.caf?"caf":i.rh?"rh":i.source==="xtb"?"xtb":"outras";
+const SRC={xtb:{n:"XTB",c:"#e2342d",ic:'<path d="M4 17l5-5 4 4 7-7"/><path d="M15 9h5v5"/>'},caf:{n:"Certificados de Aforro",c:"#1f9d6b",ic:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/>'},rh:{n:"Robinhood",c:"#00a83e",ic:'<path d="M5 18c3-1 5-4 6-8l1-4 2 4c1 2 3 3 5 3"/><circle cx="12" cy="5" r="1.5"/>'},outras:{n:"Outras posições",c:"#8a62d6",ic:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'}};
 const srcTile=k=>`<span class="src-ic" style="background:${SRC[k].c}" aria-hidden="true"><svg viewBox="0 0 24 24">${SRC[k].ic}</svg></span>`;
-const SUB_EMPTY={xtb:"Ainda não há posições da XTB. Carrega em “Importar extrato XTB” e escolhe o ficheiro Excel do xStation.",caf:"Ainda sem certificados. Carrega em “+ Subscrição” para registar a primeira compra.",outras:"Sem outras posições."};
+const SUB_EMPTY={xtb:"Ainda não há posições da XTB. Carrega em “Importar extrato XTB” e escolhe o ficheiro Excel do xStation.",caf:"Ainda sem certificados. Carrega em “+ Subscrição” para registar a primeira compra.",outras:"Sem outras posições.",rh:"Ainda não tens a Robinhood registada. Carrega em “+ Robinhood”: escreves o montante e a data, e os juros (5% APY, creditados todos os meses) calculam-se sozinhos."};
 const dmy=d=>d?d.split("-").reverse().join("/"):"";
 function setIsub(k,focus){S.isub=k;try{localStorage.setItem("caderneta.isub",k)}catch(e){}renderInv();
   if(focus)$("#isub-"+k).focus();$("#isub-"+k).scrollIntoView({block:"nearest",inline:"nearest"});document.querySelector("#tab-investimentos .hero").scrollIntoView({block:"nearest"})}
@@ -5165,7 +5168,7 @@ function salesList(){const out=[];
     const rg=(+i.realized||0)-g,rc=(+i.soldCost||0)-c;
     if(Math.abs(rg)>=.05||rc>=.05)out.push({i,src,d:null,q:null,v:Math.max(0,rc)+rg,c:Math.max(0,rc),g:rg,legacy:true})});
   return out}
-function renderIsub(all,P){const sec=$("#tab-investimentos"),SL=salesList(),cnt={xtb:0,caf:0,outras:0},has={xtb:0,caf:0,outras:0};
+function renderIsub(all,P){const sec=$("#tab-investimentos"),SL=salesList(),cnt={xtb:0,caf:0,rh:0,outras:0},has={xtb:0,caf:0,rh:0,outras:0};
   all.forEach(x=>{const k=invSrc(x.i);has[k]++;if(!x.s.closed)cnt[k]++});
   if(S.isub==="outras"&&!has.outras)S.isub="resumo";
   if(!SRC[S.isub])S.isub="resumo";
@@ -5173,7 +5176,7 @@ function renderIsub(all,P){const sec=$("#tab-investimentos"),SL=salesList(),cnt=
   $("#isubs").querySelectorAll("[data-isub]").forEach(b=>{const k=b.dataset.isub,on=k===S.isub;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;
     if(k==="outras")b.hidden=!has.outras;const n=b.querySelector(".n");if(n)n.textContent=(k==="vendas"?SL.length:cnt[k])||""});
   // resumo: where the money is
-  const tot=P.val||0,ks=["xtb","caf","outras"].filter(k=>has[k]),sub=k=>portStats(all.filter(x=>invSrc(x.i)===k));
+  const tot=P.val||0,ks=["xtb","caf","rh","outras"].filter(k=>has[k]),sub=k=>portStats(all.filter(x=>invSrc(x.i)===k));
   const SP=Object.fromEntries(ks.map(k=>[k,sub(k)]));
   $("#invSrcs").innerHTML=ks.length?(tot>0?`<div class="srcbar" role="img" aria-label="${ks.map(k=>SRC[k].n+" "+pct(SP[k].val/tot)).join(", ")}">${ks.map(k=>`<i style="width:${SP[k].val/tot*100}%;background:${SRC[k].c}"></i>`).join("")}</div>`:"")+
     `<div class="srcs">${ks.map(k=>{const s=SP[k],nSl=SL.filter(x=>x.src===k).length;return `<button type="button" class="src" data-goisub="${k}" aria-label="Abrir ${SRC[k].n}">${srcTile(k)}<span><b>${SRC[k].n}</b><small>${cnt[k]} ${k==="caf"?(cnt[k]===1?"subscrição":"subscrições"):(cnt[k]===1?"posição":"posições")}${nSl?` · ${nSl} ${k==="caf"?(nSl===1?"resgate":"resgates"):(nSl===1?"venda":"vendas")}`:""}${tot?" · "+pct(s.val/tot):""}</small></span><span class="r"><b class="num">${eur0(s.val)}</b><small>real <span style="color:${s.real>=0?"var(--in)":"var(--out)"}">${seur0(s.real)}</span> · pot. <span style="color:${s.unreal>=0?"var(--in)":"var(--out)"}">${seur0(s.unreal)}</span></small></span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}`+
@@ -5182,12 +5185,14 @@ function renderIsub(all,P){const sec=$("#tab-investimentos"),SL=salesList(),cnt=
   // hero for the other sub-tabs
   const k=S.isub;
   if(SRC[k]){const s=SP[k]||portStats([]),n=cnt[k];
-    $("#iEye").textContent={xtb:"Valor na XTB",caf:"Valor dos Certificados de Aforro",outras:"Valor das outras posições"}[k];
+    $("#iEye").textContent={xtb:"Valor na XTB",caf:"Valor dos Certificados de Aforro",rh:"Valor na Robinhood",outras:"Valor das outras posições"}[k];
     $("#iVal").textContent=eur0(s.val);
     const un=k==="caf"?(n===1?"subscrição":"subscrições"):(n===1?"posição":"posições");
-    $("#iSub").innerHTML=n?`${n} ${un} · investido ${eur0(s.inv)} · lucro real <b class="num" style="color:${s.real>=0?"var(--in)":"var(--out)"}">${seur0(s.real)}</b> · potencial <b class="num" style="color:${s.unreal>=0?"var(--in)":"var(--out)"}">${seur0(s.unreal)}</b>`:k==="xtb"?"Ainda sem posições da XTB.":k==="caf"?"Ainda sem certificados.":"";
+    $("#iSub").innerHTML=n?`${n} ${un} · investido ${eur0(s.inv)} · lucro real <b class="num" style="color:${s.real>=0?"var(--in)":"var(--out)"}">${seur0(s.real)}</b> · potencial <b class="num" style="color:${s.unreal>=0?"var(--in)":"var(--out)"}">${seur0(s.unreal)}</b>`:k==="xtb"?"Ainda sem posições da XTB.":k==="caf"?"Ainda sem certificados.":k==="rh"?"Ainda sem a Robinhood registada.":"";
+    if(k==="rh"&&n){const R=all.filter(x=>x.i.rh&&!x.s.closed),pr=R.reduce((a,x)=>a+(x.i.rhK.pr||0),0);$("#iSub").innerHTML=`${n===1?"1 conta":n+" contas"} · depositado ${eur0(pr)} · juros recebidos <b class="num" style="color:var(--in)">${seur0(s.real)}</b> · a correr este mês <b class="num" style="color:var(--in)">${seur0(s.unreal)}</b>`}
     if(k==="xtb"){const d=all.filter(x=>x.i.source==="xtb"&&x.i.updated).map(x=>x.i.updated).sort().pop();$("#iFresh").textContent=d?"Último extrato importado a "+dmy(d)+". Importa outra vez para atualizar preços e vendas.":""}
     else if(k==="caf")$("#iFresh").textContent=has.caf?"Calculado com a taxa base de "+pct2(cafBase())+".":"";
+    else if(k==="rh")$("#iFresh").textContent=has.rh?"Fundo monetário, não é um depósito garantido. Juros calculados todos os dias e creditados todos os meses; o detalhe está em Poupanças.":"";
   }else if(k==="vendas"){const g=SL.reduce((a,x)=>a+x.g,0);
     $("#iEye").textContent="Lucro das vendas";$("#iVal").textContent=seur0(g);
     $("#iSub").innerHTML=SL.length?`${SL.length} ${SL.length===1?"venda":"vendas"} · recebeste ${eur0(SL.reduce((a,x)=>a+x.v,0))}${P.income?` · + ${eur0(P.income)} em dividendos e juros = lucro real <b class="num" style="color:${P.real>=0?"var(--in)":"var(--out)"}">${seur0(P.real)}</b>`:""}`:"Ainda não vendeste nada.";
@@ -6223,7 +6228,7 @@ function divPlan(i,s){const q=s.qty;
   if(i.dv){if(i.dv.none)return{src:"none",pays:[],m:[]};const ps=+i.dv.ps||0,m=(i.dv.m||[]).filter(x=>x>=1&&x<=12).sort((a,b)=>a-b);return{src:"user",ps,m,pays:m.map(x=>({m:x,g:q*ps}))}}
   const h=divHist(i);if(h.m.length)return{src:"hist",m:h.m,ps:q?h.tot/h.m.length/q:0,pays:h.m.map(x=>({m:x,g:h.by[x]}))};
   return{src:"unknown",pays:[],m:[]}}
-const divEligible=x=>!x.i.caf&&!x.s.closed;
+const divEligible=x=>!x.i.caf&&!x.i.rh&&!x.s.closed;
 S.divSel=null;
 function divWindow(){const d=new Date();return Array.from({length:12},(_,k)=>{const x=new Date(d.getFullYear(),d.getMonth()+1+k,1);return{key:ym(x),m:x.getMonth()+1,y:x.getFullYear()}})}
 function renderDiv(all){const card=$("#divCard");if(!card)return;
@@ -6670,11 +6675,18 @@ function svFlows(){const A=svAll();if(A.flows)return A.flows;const t=A.t,out=[],
     if(r.matured)add(o.acct,r.matured.v,r.matured.d)});
   return A.flows=out}
 const svFx=a=>svFlows().filter(f=>f.acct===a.id&&f.at>(a.baseAt||0)).reduce((s,f)=>s+f.a,0);
-const svSavValue=d=>svAll().sav.reduce((s,x)=>s+SE.valueAt(x.r.points,d),0);
+/* produtos Robinhood como posições de Investimentos (sub-aba Robinhood); ver robinhood_inv_patch.py */
+function rhInvs(){try{return svAll().sav.filter(x=>x.doc.type==="rh").map(({doc:p,r})=>{const t=todayISO(),v=SE.wealthAt(r,t),open=!r.closed&&v>0,acc=r.accrued||0,irs=r.events.length?r.events[0].irs:0,rt=svCurRate(r);
+  return{id:"rh:"+p.id,kind:"inv",rh:p.id,name:p.name||"Robinhood",ticker:"",cls:"Fundo monetário",qty:open?1:0,cost:open?svR2(v):0,price:open?svR2(v+acc*(1-irs/100)):0,buyDate:p.date,
+    expRet:rt&&rt.gross!=null?rt.gross:+p.rate||0,income:svR2(r.netToDate||0),realized:0,soldCost:0,sales:[],demo:!!p.demo,updated:t,rhK:{rate:rt?rt.gross:p.rate,next:r.next,acc,pr:svR2(r.points.length?SE.principalAt(r.points,t):0)}}})}catch(e){console.error(e);return[]}}
+/* sem rhOnly: valor dos produtos que a carteira de Investimentos ainda não inclui */
+const svSavValue=(d,noRh)=>svAll().sav.filter(x=>!(noRh&&x.doc.type==="rh")).reduce((s,x)=>s+SE.valueAt(x.r.points,d),0);
 /* património: valor dos produtos que não são Certificados de Aforro (esses já entram como posição em Investimentos) */
 nwAt=(f=>function(e,C){const r=f(e,C),t=todayISO();
   try{if(C.ac&&C.ac.length&&e<t){const ids=new Set(C.ac.map(a=>a.id));r.liq-=svFlows().filter(x=>ids.has(x.acct)&&x.d>e&&x.d<=t).reduce((s,x)=>s+x.a,0)}
-    r.port+=svSavValue(e<t?e:t)}catch(err){console.error(err)}return r})(nwAt);
+    let sn=null;if(e<t)for(const x of C.snaps||[]){if(x.date<=e)sn=x;else break}
+    if(e<t&&!sn)r.port-=(C.live||[]).filter(i=>i.rh&&i.buyDate&&i.buyDate<=e).reduce((a,i)=>a+(+i.qty||0)*(+i.cost||0),0);
+    r.port+=svSavValue(e<t?e:t,e>=t||!!(sn&&sn.rh))}catch(err){console.error(err)}return r})(nwAt);
 
 /* ---------- agregados ---------- */
 function svAgg(){const A=svAll(),t=A.t,L=A.all,q=SE.addMonths(t,-3,"clamp");
