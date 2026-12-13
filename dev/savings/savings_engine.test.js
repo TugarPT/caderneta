@@ -198,3 +198,14 @@ test("Livro de taxas: mês passado sem registo usa o anterior; sem anterior usa 
   const c=SE.rateBook({rates:{F:{"2026-07":{v:2.356,o:"igcp"}}}},"2026-11-01");
   assert.equal(c("F","2025-01").v,2.356);
 });
+
+test("Robinhood: 5% por ano, juros diários pagos no saldo todos os meses, sem retenção",()=>{
+  const T=SE.RULES.sav.rh;
+  assert.equal(T.periodM,1);assert.equal(T.rate,5);assert.equal(T.irs,0);assert.equal(T.cap,true);
+  const r=SE.runBank({type:"rh",date:"2026-01-01",amount:1000,rate:5},{today:"2026-04-01",irs:28});
+  // jan: 1000 × 5% × 31/365 = 4,246… → 4,25 · fev: 1004,25 × 5% × 28/365 = 3,85 · mar: 1008,10 × 5% × 31/365 = 4,28
+  assert.deepEqual(r.events.slice(0,3).map(e=>[e.date,e.gross,e.tax,e.after]),[["2026-02-01",4.25,0,1004.25],["2026-03-01",3.85,0,1008.1],["2026-04-01",4.28,0,1012.38]]);
+  // com IRS indicado pelo utilizador, retém
+  const q=SE.runBank({type:"rh",date:"2026-01-01",amount:1000,rate:5,irs:28},{today:"2026-02-01"});
+  assert.equal(q.events[0].tax,1.19);
+});

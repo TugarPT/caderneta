@@ -30,7 +30,7 @@ rep("\n</style>", "\n" + rd("savings.css") + "</style>")
 
 # 2. Poupanças: botões, sub-abas e painéis (as metas passam para a sub-aba Metas)
 rep('<p id="poupSub">As tuas metas e quanto falta para cada uma.</p></div><button class="btn primary" type="button" data-gnew>+ Nova meta</button></div>\n    <div class="goals ggrid" id="goalsAll"></div>\n  </section>',
-    '<p id="poupSub">As tuas metas e quanto falta para cada uma.</p></div><div class="actions"><span class="actions" id="svActs"><button class="btn" type="button" data-svnew="sav">+ Outro produto</button><button class="btn primary" type="button" data-svnew="caf">+ Certificados de Aforro</button></span><button class="btn primary" type="button" data-gnew>+ Nova meta</button></div></div>\n'
+    '<p id="poupSub">As tuas metas e quanto falta para cada uma.</p></div><div class="actions"><span class="actions" id="svActs"><button class="btn" type="button" data-svnew="sav" data-svtype="rh">+ Robinhood</button><button class="btn" type="button" data-svnew="sav">+ Outro produto</button><button class="btn primary" type="button" data-svnew="caf">+ Certificados de Aforro</button></span><button class="btn primary" type="button" data-gnew>+ Nova meta</button></div></div>\n'
     + rd("savings_tab.html") + '      <div class="goals ggrid" id="goalsAll"></div>\n    </div>\n  </section>')
 
 # 3. diálogos

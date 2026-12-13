@@ -62,7 +62,9 @@ const RULES={
     conta:{name:"Conta poupança",periodM:12,basis:365,cap:true,early:"keep",liquid:true},
     dp:{name:"Depósito a prazo",periodM:0,basis:365,cap:false,early:"lose",termM:12},
     ct:{name:"Certificados do Tesouro",periodM:12,basis:"per",cap:false,early:"lose",redeemAfter:1,sched:true},
-    outro:{name:"Outro produto",periodM:12,basis:365,cap:true,early:"keep"}
+    outro:{name:"Outro produto",periodM:12,basis:365,cap:true,early:"keep"},
+    /* Robinhood: juro sobre o saldo, calculado por dia e pago todos os meses no saldo; sem retenção de IRS português */
+    rh:{name:"Robinhood",periodM:1,basis:365,cap:true,early:"keep",liquid:true,rate:5,irs:0}
   }
 };
 const TAX={rate:28,regimes:{lib:"Taxa liberatória (retenção definitiva)",eng:"Englobamento (retenção por conta)",isento:"Sem retenção / outra taxa"}};
@@ -134,7 +136,7 @@ function runCaf(sub,ctx){
 /* ---------- produtos bancários e Certificados do Tesouro ---------- */
 /* p = {type, date, amount, rate, rates:[{d,r}], sched:[r1..rn], termM, periodM, basis, cap, early, irs, moves:[{d,a}], projRate} */
 function runBank(p,ctx){
-  const T=RULES.sav[p.type]||RULES.sav.outro,today=ctx.today,irs=num(p.irs)!==null?+p.irs:(num(ctx.irs)!==null?+ctx.irs:TAX.rate);
+  const T=RULES.sav[p.type]||RULES.sav.outro,today=ctx.today,irs=num(p.irs)!==null?+p.irs:num(T.irs)!==null?+T.irs:(num(ctx.irs)!==null?+ctx.irs:TAX.rate);
   const pm=num(p.periodM)!==null?+p.periodM:T.periodM,termM=num(p.termM)>0?+p.termM:(p.type==="dp"?T.termM:null);
   const basis=p.basis||T.basis,capz=p.cap!==undefined?!!p.cap:T.cap,early=p.early||T.early,start=p.date;
   const until=ctx.until||addMonths(today,12*16,"clamp"),end=termM?addMonths(start,termM,"clamp"):until;

@@ -1767,7 +1767,7 @@ dialog.sy-dlg{width:min(520px,calc(100% - 24px))}
 
   <!-- POUPANÇAS -->
   <section id="tab-poupancas" class="panel" role="tabpanel" tabindex="-1" hidden>
-    <div class="phead"><div><h1>Poupanças</h1><p id="poupSub">As tuas metas e quanto falta para cada uma.</p></div><div class="actions"><span class="actions" id="svActs"><button class="btn" type="button" data-svnew="sav">+ Outro produto</button><button class="btn primary" type="button" data-svnew="caf">+ Certificados de Aforro</button></span><button class="btn primary" type="button" data-gnew>+ Nova meta</button></div></div>
+    <div class="phead"><div><h1>Poupanças</h1><p id="poupSub">As tuas metas e quanto falta para cada uma.</p></div><div class="actions"><span class="actions" id="svActs"><button class="btn" type="button" data-svnew="sav" data-svtype="rh">+ Robinhood</button><button class="btn" type="button" data-svnew="sav">+ Outro produto</button><button class="btn primary" type="button" data-svnew="caf">+ Certificados de Aforro</button></span><button class="btn primary" type="button" data-gnew>+ Nova meta</button></div></div>
     <div class="isubs" id="psubs" role="tablist" aria-label="Secções de Poupanças">
       <button type="button" role="tab" id="psub-resumo" data-psub="resumo" aria-controls="psp-resumo" aria-selected="true">Resumo</button>
       <button type="button" role="tab" id="psub-produtos" data-psub="produtos" aria-controls="psp-produtos" aria-selected="false" tabindex="-1">Produtos<span class="n" id="psN"></span></button>
@@ -2464,6 +2464,7 @@ dialog.sy-dlg{width:min(520px,calc(100% - 24px))}
       <button type="button" role="radio" data-svt="conta" aria-checked="true">Conta poupança</button>
       <button type="button" role="radio" data-svt="dp" aria-checked="false">Depósito a prazo</button>
       <button type="button" role="radio" data-svt="ct" aria-checked="false">Certificados do Tesouro</button>
+      <button type="button" role="radio" data-svt="rh" aria-checked="false">Robinhood</button>
       <button type="button" role="radio" data-svt="outro" aria-checked="false">Outro</button>
     </div>
     <div class="row2">
@@ -6009,7 +6010,9 @@ const RULES={
     conta:{name:"Conta poupança",periodM:12,basis:365,cap:true,early:"keep",liquid:true},
     dp:{name:"Depósito a prazo",periodM:0,basis:365,cap:false,early:"lose",termM:12},
     ct:{name:"Certificados do Tesouro",periodM:12,basis:"per",cap:false,early:"lose",redeemAfter:1,sched:true},
-    outro:{name:"Outro produto",periodM:12,basis:365,cap:true,early:"keep"}
+    outro:{name:"Outro produto",periodM:12,basis:365,cap:true,early:"keep"},
+    /* Robinhood: juro sobre o saldo, calculado por dia e pago todos os meses no saldo; sem retenção de IRS português */
+    rh:{name:"Robinhood",periodM:1,basis:365,cap:true,early:"keep",liquid:true,rate:5,irs:0}
   }
 };
 const TAX={rate:28,regimes:{lib:"Taxa liberatória (retenção definitiva)",eng:"Englobamento (retenção por conta)",isento:"Sem retenção / outra taxa"}};
@@ -6081,7 +6084,7 @@ function runCaf(sub,ctx){
 /* ---------- produtos bancários e Certificados do Tesouro ---------- */
 /* p = {type, date, amount, rate, rates:[{d,r}], sched:[r1..rn], termM, periodM, basis, cap, early, irs, moves:[{d,a}], projRate} */
 function runBank(p,ctx){
-  const T=RULES.sav[p.type]||RULES.sav.outro,today=ctx.today,irs=num(p.irs)!==null?+p.irs:(num(ctx.irs)!==null?+ctx.irs:TAX.rate);
+  const T=RULES.sav[p.type]||RULES.sav.outro,today=ctx.today,irs=num(p.irs)!==null?+p.irs:num(T.irs)!==null?+T.irs:(num(ctx.irs)!==null?+ctx.irs:TAX.rate);
   const pm=num(p.periodM)!==null?+p.periodM:T.periodM,termM=num(p.termM)>0?+p.termM:(p.type==="dp"?T.termM:null);
   const basis=p.basis||T.basis,capz=p.cap!==undefined?!!p.cap:T.cap,early=p.early||T.early,start=p.date;
   const until=ctx.until||addMonths(today,12*16,"clamp"),end=termM?addMonths(start,termM,"clamp"):until;
@@ -6188,7 +6191,7 @@ const SV_SEED={F:{
   "2026-07":{v:2.356,o:"igcp",src:"IGCP · taxa para julho de 2026 (divulgada em rankia.pt)",at:"2026-11-01"},
   "2026-08":{v:2.474,o:"igcp",src:"IGCP · taxa para agosto de 2026 (divulgada em rankia.pt)",at:"2026-11-01"},
   "2026-09":{v:2.5,o:"igcp",src:"igcp.pt · Certificados de Aforro, setembro de 2026",at:"2026-11-01"}},E:{}};
-const SV_T={caf:{n:"Certificados de Aforro",c:"#1f9d6b"},ct:{n:"Certificados do Tesouro",c:"#2f6fd6"},conta:{n:"Conta poupança",c:"#d08a1c"},dp:{n:"Depósito a prazo",c:"#8a62d6"},outro:{n:"Outro produto",c:"#64748b"}};
+const SV_T={caf:{n:"Certificados de Aforro",c:"#1f9d6b"},ct:{n:"Certificados do Tesouro",c:"#2f6fd6"},conta:{n:"Conta poupança",c:"#d08a1c"},dp:{n:"Depósito a prazo",c:"#8a62d6"},outro:{n:"Outro produto",c:"#64748b"},rh:{n:"Robinhood · juro mensal",c:"#00a83e"}};
 const SV_KC={oficial:["good","oficial"],derivada:["good","oficial (da F)"],euribor:["good","da Euribor"],registada:["neutral","registada"],utilizador:["neutral","indicada"],estimada:["warn","estimada"],hipotetica:["warn","hipotética"],desconhecida:["bad","sem taxa"]};
 const svChip=k=>{const x=SV_KC[k]||SV_KC.desconhecida;return `<span class="chip ${x[0]} sv-k" title="${esc(SE.KIND[k]||"")}">${x[1]}</span>`};
 const savs=()=>[...S.items.values()].filter(o=>o.kind==="sav").sort((a,b)=>(a.date||"").localeCompare(b.date||""));
@@ -6277,7 +6280,7 @@ $("#psubs").addEventListener("keydown",e=>{const B=[...$("#psubs").querySelector
   if(e.key==="ArrowRight")n=(i+1)%B.length;else if(e.key==="ArrowLeft")n=(i-1+B.length)%B.length;else if(e.key==="Home")n=0;else if(e.key==="End")n=B.length-1;
   if(n!=null){e.preventDefault();setPsub(B[n].dataset.psub,true)}});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-psgo]");if(g){setPsub(g.dataset.psgo);document.querySelector("#tab-poupancas").scrollIntoView({block:"start"});return}
-  const n=e.target.closest("[data-svnew]");if(n){n.dataset.svnew==="caf"?svOpenCaf(null,n.dataset.svname?{name:n.dataset.svname}:null):svOpenProd(null);return}},false);
+  const n=e.target.closest("[data-svnew]");if(n){n.dataset.svnew==="caf"?svOpenCaf(null,n.dataset.svname?{name:n.dataset.svname}:null):svOpenProd(null,n.dataset.svtype);return}},false);
 /* "Ver todas" das metas no Dashboard abre a sub-aba Metas */
 document.addEventListener("click",e=>{if(e.target.closest('[data-go="poupancas"],#goalNew'))setPsub("metas")},true);
 
@@ -6331,7 +6334,7 @@ $("#svRange").addEventListener("click",e=>{const b=e.target.closest("[data-svr]"
 const svAge=d=>{const a=SE.ageYM(d,todayISO());return a.y?`${a.y} ${a.y===1?"ano":"anos"}${a.m?" e "+a.m+" "+(a.m===1?"mês":"meses"):""}`:`${a.m} ${a.m===1?"mês":"meses"}`};
 function svCurRate(r){const e=r.next||r.last;return e?e.rate:null}
 function svProdutos(){const A=svAll(),box=$("#svProds");
-  if(!A.all.length){box.innerHTML=`<div class="card empty"><h2>Ainda sem produtos</h2><p>Começa por registar uma subscrição de Certificados de Aforro ou outro produto de poupança.</p><div class="actions sv-emacts"><button class="btn primary" type="button" data-svnew="caf">+ Certificados de Aforro</button><button class="btn" type="button" data-svnew="sav">+ Outro produto</button></div></div>`;return}
+  if(!A.all.length){box.innerHTML=`<div class="card empty"><h2>Ainda sem produtos</h2><p>Começa por registar uma subscrição de Certificados de Aforro ou outro produto de poupança.</p><div class="actions sv-emacts"><button class="btn primary" type="button" data-svnew="caf">+ Certificados de Aforro</button><button class="btn" type="button" data-svnew="sav" data-svtype="rh">+ Robinhood</button><button class="btn" type="button" data-svnew="sav">+ Outro produto</button></div></div>`;return}
   const groups=new Map();A.caf.forEach(x=>{const k=(x.doc.name||"Certificados de Aforro").trim();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
   let h="";
   groups.forEach((L,name)=>{const open=L.filter(x=>!x.r.closed),cap=L.reduce((s,x)=>s+x.r.value,0),net=L.reduce((s,x)=>s+x.r.netToDate,0),gross=L.reduce((s,x)=>s+x.r.grossToDate,0),tax=L.reduce((s,x)=>s+x.r.taxToDate,0),inst=[...new Set(L.map(x=>x.doc.inst).filter(Boolean))].join(", ");
@@ -6352,7 +6355,7 @@ function svProdutos(){const A=svAll(),box=$("#svProds");
         <td data-l="Próximo vencimento">${r.next&&!r.closed?`<span class="num">${dmy(r.next.date)}</span><small>+ ${eur(r.next.net)} líq.</small>`:"—"}</td>
         <td class="sv-acts"><button class="link" type="button" data-svdet="${esc(c.id)}">Detalhe</button>${r.closed?"":`<button class="link" type="button" data-svred="${esc(c.id)}">Resgatar</button>`}<button class="link" type="button" data-svedit="${esc(c.id)}">Editar</button></td></tr>`}).join("")}
       </tbody></table></div></section>`});
-  if(A.sav.length){h+=`<section class="card sv-grp"><div class="sv-gh"><div class="sv-gt"><h3>Outros produtos</h3><p>Certificados do Tesouro, contas poupança, depósitos a prazo e outros.</p></div><button class="btn" type="button" data-svnew="sav">+ Produto</button></div><div class="sv-cards">`+
+  if(A.sav.length){h+=`<section class="card sv-grp"><div class="sv-gh"><div class="sv-gt"><h3>Outros produtos</h3><p>Certificados do Tesouro, contas poupança, Robinhood, depósitos a prazo e outros.</p></div><button class="btn" type="button" data-svnew="sav">+ Produto</button></div><div class="sv-cards">`+
     A.sav.map(({doc:p,r})=>{const T=SV_T[p.type||"outro"],rt=svCurRate(r);return `<article class="sv-pc ${r.closed?"closed":""}"><div class="sv-pch"><span class="sv-ic sm" style="background:${T.c}" aria-hidden="true"></span><div><b>${esc(svName(p))}</b><small>${T.n}${p.inst?" · "+esc(p.inst):""}</small></div></div>
       <div class="sv-pcv"><b class="num">${r.closed?(r.matured?"Terminado":"Levantado"):eur(r.value)}</b><small>${r.closed?"recebido "+eur(r.received):`juros líquidos ${seur(r.netToDate)}${r.accrued?` · ${eur(r.accrued)} a correr (bruto)`:""}`}</small></div>
       <dl class="sv-dl"><div><dt>Taxa</dt><dd>${rt?svPct(rt.gross)+" "+svChip(rt.kind):"—"}</dd></div><div><dt>Desde</dt><dd>${dmy(p.date)}</dd></div>${r.matured?`<div><dt>Fim do prazo</dt><dd>${dmy(r.matured.d)}</dd></div>`:""}<div><dt>Próx. juros</dt><dd>${r.next?dmy(r.next.date)+" · + "+eur(r.next.net):"—"}</dd></div></dl>
@@ -6521,16 +6524,21 @@ openCaf=c=>svOpenCaf(c);openCafSell=c=>svOpenRed(c);
 function svProdType(t){S.svPT=t;document.querySelectorAll("#svPTypes [data-svt]").forEach(b=>{const on=b.dataset.svt===t;b.setAttribute("aria-checked",String(on));b.tabIndex=on?0:-1});
   const ct=t==="ct";$("#svPSchedL").hidden=!ct;$("#svPRate").closest("label").hidden=ct;
   $("#svPTermL").firstChild.textContent=t==="dp"?"Prazo (meses)":"Prazo (meses, opcional)";
-  $("#svPHelp").textContent=t==="conta"?"Conta poupança: podes depositar e levantar quando quiseres. Se já tens esta conta em Contas, não a registes aqui também (contava duas vezes no património).":t==="dp"?"Depósito a prazo: juros no fim do prazo (ou na periodicidade do contrato). Levantar antes do fim costuma fazer perder os juros do período.":t==="ct"?"Certificados do Tesouro: escreve a taxa bruta de cada ano tal como está na ficha técnica da tua série. Juros pagos uma vez por ano.":"Define as regras do teu produto como estão no contrato."}
+  $("#svPHelp").textContent=t==="conta"?"Conta poupança: podes depositar e levantar quando quiseres. Se já tens esta conta em Contas, não a registes aqui também (contava duas vezes no património).":t==="dp"?"Depósito a prazo: juros no fim do prazo (ou na periodicidade do contrato). Levantar antes do fim costuma fazer perder os juros do período.":t==="rh"?"Robinhood: juro anual (5% por omissão) calculado todos os dias sobre o saldo e pago no saldo todos os meses. Podes depositar e levantar quando quiseres. A Robinhood não retém IRS português: os juros entram brutos e declaras-os no IRS (por isso a taxa de IRS vem a 0%; muda-a se quiseres ver o valor já líquido).":t==="ct"?"Certificados do Tesouro: escreve a taxa bruta de cada ano tal como está na ficha técnica da tua série. Juros pagos uma vez por ano.":"Define as regras do teu produto como estão no contrato."}
 function svOpenProd(p,type){S.svEdit=p?p.id:null;const x=p||{type:type||"conta",date:todayISO()},T=SE.RULES.sav[x.type]||SE.RULES.sav.outro;
   $("#svPTitle").textContent=p?"Editar produto":"Novo produto de poupança";$("#svPSubmit").textContent=p?"Guardar":"Adicionar";$("#svPDel").hidden=!p;
   svProdType(x.type);$("#svPName").value=x.name||"";$("#svPInst").value=x.inst||"";$("#svPAmt").value=p?numStr(p.amount):"";$("#svPDate").value=x.date;$("#svPDate").max=todayISO();
   $("#svPRate").value=x.rate!=null?numStr(x.rate):"";$("#svPTerm").value=x.termM||"";$("#svPSched").value=(x.sched||[]).map(numStr).join("; ");
   $("#svPPer").value=String(x.periodM!=null?x.periodM:T.periodM);$("#svPCap").value=(x.cap!=null?x.cap:T.cap)?"1":"0";$("#svPBasis").value=String(x.basis||T.basis);$("#svPEarly").value=x.early||T.early;
   $("#svPIrs").value=x.irs!=null?numStr(x.irs):"";$("#svPIrs").placeholder=numStr(svCfg().tax.rate);svAcctOpts("#svPAcct",x.acct);$("#svPNote").value=x.note||"";$("#svPErr").hidden=true;
-  $("#svPAmt").disabled=!!(p&&(p.moves||[]).length);$("#svProdDlg").showModal();$("#svPName").focus()}
+  $("#svPAmt").disabled=!!(p&&(p.moves||[]).length);S.svPre=null;if(!p)svPreset(x.type);$("#svProdDlg").showModal();$("#svPName").focus()}
 $("#svPTypes").addEventListener("click",e=>{const b=e.target.closest("[data-svt]");if(!b)return;const t=b.dataset.svt,T=SE.RULES.sav[t];svProdType(t);
-  if(!S.svEdit){$("#svPPer").value=String(T.periodM);$("#svPCap").value=T.cap?"1":"0";$("#svPBasis").value=String(T.basis);$("#svPEarly").value=T.early;if(t==="dp"&&!$("#svPTerm").value)$("#svPTerm").value=T.termM}});
+  if(!S.svEdit){$("#svPPer").value=String(T.periodM);$("#svPCap").value=T.cap?"1":"0";$("#svPBasis").value=String(T.basis);$("#svPEarly").value=T.early;if(t==="dp"&&!$("#svPTerm").value)$("#svPTerm").value=T.termM;svPreset(t)}});
+/* preenche os campos que o tipo de produto define (ex.: Robinhood 5%, IRS 0) e limpa-os ao mudar para outro tipo, se ainda não foram alterados */
+function svPreset(t){const T=SE.RULES.sav[t]||{},o=S.svPre||{},F=[["#svPRate","rate"],["#svPIrs","irs"],["#svPName","name"]];
+  F.forEach(([f,k])=>{const el=$(f),old=o[k]!=null?(k==="rate"||k==="irs"?numStr(o[k]):o[k]):null;if(old!=null&&el.value===old)el.value="";
+    if(t!=="outro"&&T.rate!=null&&T[k]!=null&&!el.value)el.value=k==="rate"||k==="irs"?numStr(T[k]):T[k]});
+  S.svPre=T.rate!=null?T:null}
 $("#svPTypes").addEventListener("keydown",e=>{const B=[...$("#svPTypes").querySelectorAll("[data-svt]")],i=B.findIndex(b=>b.dataset.svt===S.svPT);let n=null;if(e.key==="ArrowRight"||e.key==="ArrowDown")n=(i+1)%B.length;else if(e.key==="ArrowLeft"||e.key==="ArrowUp")n=(i-1+B.length)%B.length;if(n!=null){e.preventDefault();B[n].click();B[n].focus()}});
 $("#svProdForm").addEventListener("submit",e=>{e.preventDefault();const err=(m,f)=>{$("#svPErr").textContent=m;$("#svPErr").hidden=false;if(f)$(f).focus()};
   const t=S.svPT,a=parseNum($("#svPAmt").value),d=$("#svPDate").value,old=S.svEdit&&S.items.get(S.svEdit),term=$("#svPTerm").value?+$("#svPTerm").value:null,per=+$("#svPPer").value,irsR=$("#svPIrs").value.trim(),irs=irsR?parseNum(irsR):null;
