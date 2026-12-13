@@ -1,0 +1,23 @@
+<dialog id="crDlg" aria-labelledby="crTitle">
+  <form id="crForm" novalidate>
+    <div class="dlg-h"><h3 id="crTitle">Nova regra</h3><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+    <label for="crMatch">Se a descrição tiver<input id="crMatch" placeholder="Ex.: continente" autocomplete="off" maxlength="40"></label>
+    <div><span class="flabel" id="crTypeL">Em</span><div class="segs" id="crType" role="group" aria-labelledby="crTypeL"><button type="button" data-crt="out" aria-pressed="true">Despesas</button><button type="button" data-crt="in" aria-pressed="false">Receitas</button></div></div>
+    <div class="row2">
+      <label for="crCat">Categoria<select id="crCat"></select></label>
+      <label for="crSub">Subcategoria<select id="crSub"></select></label>
+    </div>
+    <div class="cr-prev" id="crPrev" aria-live="polite"></div>
+    <label class="chk" id="crApplyL" hidden><input type="checkbox" id="crApply"><span id="crApplyT"></span></label>
+    <p class="note" style="margin:0">Vale quando escreves um movimento novo e quando importas o extrato do banco. Se depois escolheres outra categoria à mão, a tua escolha ganha.</p>
+    <div class="actions"><button class="btn primary" type="submit">Guardar regra</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn ghost" type="button" id="crDel" hidden style="margin-left:auto;color:var(--out)">Apagar</button></div>
+  </form>
+</dialog>
+<dialog id="scDlg" aria-labelledby="scTitle">
+  <form id="scForm" novalidate>
+    <div class="dlg-h"><h3 id="scTitle">Subcategoria</h3><button type="button" class="x" data-close aria-label="Fechar">×</button></div>
+    <label for="scRen">Nome<input id="scRen" maxlength="24" autocomplete="off"></label>
+    <p class="note" id="scInfo" style="margin:0"></p>
+    <div class="actions"><button class="btn primary" type="submit">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn ghost" type="button" id="scDel" style="margin-left:auto;color:var(--out)">Apagar</button></div>
+  </form>
+</dialog>
