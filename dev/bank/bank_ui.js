@@ -98,7 +98,9 @@ function bxReview(){BX.cameFromMap=!$("#bxMap").hidden;
     /* regras automáticas de categoria (Definições), se existirem, mandam */
     if(typeof crFind==="function"){const r=crFind(e.desc,e.type)||crFind(e.nice,e.type);if(r){e.cat=r.cat;if(r.sub)e.sub=r.sub}}
     if(e.st==="dup")e.act="dup";else if(e.link&&(e.st==="same"||e.def==="link"))e.act="link:"+e.link;
-    else{const n=" "+BK.norm(e.desc)+" ",o=others.find(a=>[a.name,a.inst].some(x=>{const w=BK.norm(x);return w.length>=4&&n.includes(" "+w+" ")}));let x=o&&/\b(trf|transf|transferencia|top up|carregamento)\b/.test(n)?o.id:null;
+    else{const n=" "+BK.norm(e.desc)+" ",o=others.find(a=>[a.name,a.inst].some(x=>{const w=BK.norm(x);return w.length>=4&&!/^(banco|conta|contas|poupanca|dinheiro|cartao|credito|debito|principal|ordem)$/.test(w)&&n.includes(" "+w+" ")}));let x=o?o.id:null;
+      /* levantamento no multibanco: vai para a conta "Dinheiro", se houver */
+      if(!x&&e.type==="out"&&/^\s*(atm|levantamento)\b/.test(BK.norm(e.desc))){const c=others.find(a=>a.type==="Dinheiro");if(c)x=c.id}
       /* "Carregamento com cartão *1234": o cartão de débito de outra conta */
       const l4=/\*(\d{4})\b/.exec(e.desc);if(!x&&l4&&A){const k=cards().find(c=>c.last4===l4[1]&&c.acct&&c.acct!==A);if(k)x=k.acct}
       e.act=x?"xf:"+x:"new"}}

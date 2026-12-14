@@ -95,3 +95,10 @@ test("PDF tipo Revolut: secção pendentes ignorada, colunas retirado/recebido, 
 test("saldo final não depende da ordem da lista",()=>{
   const L=[{date:"2026-12-12",amt:-.35,bal:24.43,row:2},{date:"2026-12-01",amt:20,bal:20.42,row:0},{date:"2026-12-12",amt:-.35,bal:24.08,row:3},{date:"2026-12-05",amt:4.36,bal:24.78,row:1}];
   assert.equal(BK.endBalance(L).bal,24.08)});
+test("CSV tipo Abanca (Data;Descritivo;Saldo;Montante, valores com EUR, rodapé)",()=>{
+  const csv="Data;Descritivo;Saldo;Montante;Data de operação;Data valor\n14-12-2026;TPA-LIDL 2920 TRIGNAC;100.00 EUR;-2.56 EUR;2026-12-14T00:00:00;2026-12-12T00:00:00\n12-12-2026;TPA-03-TRANSACCOES BXV - VIA VERDE;102.56 EUR;-6.39 EUR;2026-12-14T00:00:00;2026-12-11T00:00:00\n10-12-2026;EMPRESA EXEMPLO,SA;108.95 EUR;50.0 EUR;2026-12-10T00:00:00;2026-12-10T00:00:00\n09-12-2026;ATM-R Exemplo, 12 Lisboa;58.95 EUR;-20.0 EUR;2026-12-09T00:00:00;2026-12-09T00:00:00\n\nInformamos que este depósito está garantido.\n";
+  const {rows}=BK.textRows(csv),D=BK.detect(rows),X=BK.extract(rows,D.head,D.map);
+  assert.equal(D.map.desc,1);assert.equal(D.map.amt,3);assert.equal(D.map.bal,2);
+  assert.deepEqual(X.list.map(e=>e.amt),[-2.56,-6.39,50,-20]);assert.equal(BK.endBalance(X.list).bal,100);
+  assert.equal(BK.pretty(X.list[0].desc),"Lidl Trignac");assert.equal(BK.pretty(X.list[1].desc),"Via Verde");
+  assert.equal(BK.pretty(X.list[2].desc),"Empresa Exemplo, SA");assert.ok(BK.pretty(X.list[3].desc).startsWith("Levantamento"))});
