@@ -1,0 +1,37 @@
+    <div id="xaBody" data-isp="xan">
+      <div class="kpis" id="xaKpis"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="cardhead"><div><h3>O que deu cada posição</h3><p class="note" style="margin:2px 0 0">Lucro real (dividendos e vendas) mais o potencial do que ainda tens. Toca numa linha para ver as contas.</p></div>
+          <div class="segs" id="xaPosSeg" role="group" aria-label="Mostrar em"><button type="button" data-xm="eur" aria-pressed="true">€</button><button type="button" data-xm="pct" aria-pressed="false">%</button></div></div>
+        <div class="xa-pos" id="xaPos"></div>
+        <button class="btn ghost" type="button" id="xaPosAll" aria-controls="xaPos" hidden></button>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Onde está concentrado</h3>
+          <div id="xaConc"></div>
+        </div>
+        <div class="card">
+          <h3>O que já aprendeste com as vendas</h3>
+          <div id="xaSales"></div>
+        </div>
+      </div>
+      <div class="card chart" style="margin-top:16px">
+        <div class="cardhead"><div><h3>Dinheiro que já recebeste</h3><p class="note" id="xaFlowSub" style="margin:2px 0 0"></p></div>
+          <div class="segs" id="xaFlowSeg" role="group" aria-label="Período"><button type="button" data-xf="m" aria-pressed="true">12 meses</button><button type="button" data-xf="y" aria-pressed="false">Por ano</button></div></div>
+        <div id="xaFlow"></div>
+        <div class="legend"><span><i class="dot" style="background:var(--in)"></i>Dividendos</span><span><i class="dot" style="background:var(--accent)"></i>Ganho das vendas</span><span><i class="dot" style="background:var(--out)"></i>Perda das vendas</span></div>
+        <div id="xaFlowSel" aria-live="polite"></div>
+      </div>
+      <div class="card" style="margin-top:16px" id="xaTaxCard">
+        <div class="cardhead"><div><h3>Para o IRS</h3><p class="note" style="margin:2px 0 0">Mais-valias das vendas na XTB num ano, com os ganhos e as perdas desse ano a compensar.</p></div>
+          <select id="xaTaxY" aria-label="Ano do IRS"></select></div>
+        <div class="caf-sum" id="xaTax" style="margin-top:12px"></div>
+        <p class="note" id="xaTaxNote"></p>
+      </div>
+      <div class="card" style="margin-top:16px" id="xaInsCard">
+        <h3>Em poucas palavras</h3>
+        <ul class="xray" id="xaIns"></ul>
+      </div>
+      <p class="note">Tudo vem do último extrato da XTB que importaste e dos preços desse momento. Valores na moeda da conta, antes de comissões.</p>
+    </div>
