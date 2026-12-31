@@ -1668,6 +1668,61 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
 @media (prefers-color-scheme: dark){:root[data-dbg="black"]:not([data-theme="light"]){--bg:#000000;--surface:#0b0b0d;--surface-2:#151518;--line:#26262c;--shadow:0 1px 2px rgba(0,0,0,.5),0 8px 28px -14px rgba(0,0,0,.9)}}
 :root[data-theme="dark"][data-dbg="black"]{--bg:#000000;--surface:#0b0b0d;--surface-2:#151518;--line:#26262c;--shadow:0 1px 2px rgba(0,0,0,.5),0 8px 28px -14px rgba(0,0,0,.9)}
 .th-sw{display:flex;gap:8px;flex-wrap:wrap}.th-sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--surface);outline:2px solid transparent;background:var(--sw);cursor:pointer;padding:0;display:grid;place-items:center;color:#fff;transition:transform .12s}.th-sw button:hover{transform:scale(1.08)}.th-sw button[aria-checked="true"]{outline-color:var(--sw)}.th-sw button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}.th-sw svg{width:16px;height:16px;opacity:0}.th-sw button[aria-checked="true"] svg{opacity:1}#thBg{width:auto}@media (prefers-reduced-motion:reduce){.th-sw button{transition:none}}
+/* Análise da XTB */
+#tab-investimentos[data-isub="xan"] [data-isp]:not([data-isp~="xan"]){display:none!important}
+#xaKpis{margin-top:0}
+.xa-pos{display:flex;flex-direction:column;margin-top:12px}
+.xa-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 112px;gap:12px;align-items:center;width:100%;padding:9px 6px;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.xa-row:first-child{border-top:0}
+.xa-row:hover{background:var(--surface-2)}
+.xa-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.xa-row[aria-expanded="true"]{background:var(--surface-2)}
+.xa-n{min-width:0}.xa-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xa-n small{display:flex;gap:6px;align-items:center;color:var(--ink-2);font-size:.78rem;flex-wrap:wrap}
+.xa-bar{position:relative;height:12px;border-radius:99px;background:var(--surface-2)}
+.xa-row:hover .xa-bar,.xa-row[aria-expanded="true"] .xa-bar{background:var(--surface)}
+.xa-bar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.xa-bar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.xa-v{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:600}
+.xa-v small{display:block;font-family:inherit;font-weight:400;font-size:.75rem;color:var(--ink-2)}
+.xa-det{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;padding:4px 6px 12px;cursor:auto}
+.xa-det>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:.78rem;color:var(--ink-2)}
+.xa-det b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.95rem;color:var(--ink)}
+.xa-wrap{border-top:1px solid var(--line)}.xa-wrap:first-child{border-top:0}
+.xa-wrap .xa-row{border-top:0}
+#xaPosAll{margin-top:8px}
+.xa-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.xa-stats>div{background:var(--surface-2);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;font-size:.76rem;color:var(--ink-2);min-width:0}
+.xa-stats b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:1.05rem;color:var(--ink)}
+.xa-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,1.2fr) 52px;gap:10px;align-items:center;padding:6px 0;font-size:.88rem}
+.xa-w>span:first-child{display:flex;gap:8px;align-items:center;min-width:0}
+.xa-w>span:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xa-w .xa-wb{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.xa-w .xa-wb i{display:block;height:100%;border-radius:99px}
+.xa-w .num{text-align:right}
+.xa-cls{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--ink-2);margin:-4px 0 10px}
+.xa-cls span{display:inline-flex;gap:6px;align-items:center}
+.xa-meter{height:10px;border-radius:99px;background:color-mix(in srgb,var(--out) 22%,var(--surface-2));overflow:hidden;margin:4px 0 6px}
+.xa-meter i{display:block;height:100%;background:var(--in);border-radius:99px}
+.xa-sl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+.xa-sl small{display:block;color:var(--ink-2);font-size:.76rem}
+.xa-sl .num{text-align:right;white-space:nowrap}
+#xaFlow{margin-top:12px}
+#xaFlow .xab[tabindex]{cursor:pointer;outline:none}
+#xaFlow .xab[tabindex]:hover rect.m,#xaFlow .xab[tabindex]:focus-visible rect.m{filter:brightness(1.12)}
+#xaFlow .xab[tabindex]:focus-visible rect.hit{fill:var(--accent-soft)!important}
+#xaFlow .xab[aria-pressed="true"] rect.hit{fill:var(--surface-2)!important}
+#xaTaxY{min-width:96px;width:auto}
+.xa-empty{padding:12px 0;color:var(--ink-2)}
+@media (max-width:640px){
+  .xa-row{grid-template-columns:minmax(0,1fr) 104px;gap:6px 10px;padding:10px 4px}
+  .xa-row .xa-bar{grid-column:1/-1;grid-row:2;height:8px}
+  .xa-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .xa-stats>div{padding:8px}.xa-stats b{font-size:.95rem}
+  #xaTax,#xaKpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #xaKpis .kpi{padding:12px}#xaKpis .kpi .v{font-size:1.1rem}
+  #tab-investimentos[data-isub="xan"] .hero .actions{justify-content:flex-start!important}
+}
 </style>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1838,6 +1893,7 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
     <div class="isubs" id="isubs" role="tablist" aria-label="Secções de Investimentos">
       <button type="button" role="tab" id="isub-resumo" data-isub="resumo" aria-selected="true">Resumo</button>
       <button type="button" role="tab" id="isub-xtb" data-isub="xtb" aria-selected="false" tabindex="-1">XTB<span class="n"></span></button>
+      <button type="button" role="tab" id="isub-xan" data-isub="xan" aria-selected="false" tabindex="-1" hidden><span>Análise<span class="lg"> XTB</span></span></button>
       <button type="button" role="tab" id="isub-caf" data-isub="caf" aria-selected="false" tabindex="-1"><span><span class="lg">Certificados de </span>Aforro</span><span class="n"></span></button>
       <button type="button" role="tab" id="isub-rh" data-isub="rh" aria-selected="false" tabindex="-1">Robinhood<span class="n"></span></button>
       <button type="button" role="tab" id="isub-outras" data-isub="outras" aria-selected="false" tabindex="-1" hidden>Outras<span class="n"></span></button>
@@ -1850,7 +1906,7 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
         <div class="sub" id="iSub"></div>
       </div>
       <div class="hero-side">
-        <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" id="pxBtn" hidden>Atualizar preços</button><button class="btn primary" type="button" id="xtbBtn" data-isp="xtb">Importar extrato XTB</button><button class="btn primary" type="button" id="invNew" data-isp="resumo outras">+ Nova posição</button><button class="btn primary" type="button" data-isp="rh" data-svnew="sav" data-svtype="rh">+ Robinhood</button></div>
+        <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" id="pxBtn" hidden>Atualizar preços</button><button class="btn" type="button" id="xaGo" data-isp="xtb">Ver análise</button><button class="btn primary" type="button" id="xtbBtn" data-isp="xtb xan">Importar extrato XTB</button><button class="btn primary" type="button" id="invNew" data-isp="resumo outras">+ Nova posição</button><button class="btn primary" type="button" data-isp="rh" data-svnew="sav" data-svtype="rh">+ Robinhood</button></div>
         <input type="file" id="xtbFile" accept=".xlsx,.xls,.csv" hidden>
         <p class="note" id="iFresh"></p>
       </div>
@@ -1905,6 +1961,43 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
       <p class="note">Simulação com retorno constante e sem impostos nem comissões. Os mercados reais sobem e descem.</p>
     </div>
     </details>
+    </div>
+    <div id="xaBody" data-isp="xan">
+      <div class="kpis" id="xaKpis"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="cardhead"><div><h3>O que deu cada posição</h3><p class="note" style="margin:2px 0 0">Lucro real (dividendos e vendas) mais o potencial do que ainda tens. Toca numa linha para ver as contas.</p></div>
+          <div class="segs" id="xaPosSeg" role="group" aria-label="Mostrar em"><button type="button" data-xm="eur" aria-pressed="true">€</button><button type="button" data-xm="pct" aria-pressed="false">%</button></div></div>
+        <div class="xa-pos" id="xaPos"></div>
+        <button class="btn ghost" type="button" id="xaPosAll" aria-controls="xaPos" hidden></button>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Onde está concentrado</h3>
+          <div id="xaConc"></div>
+        </div>
+        <div class="card">
+          <h3>O que já aprendeste com as vendas</h3>
+          <div id="xaSales"></div>
+        </div>
+      </div>
+      <div class="card chart" style="margin-top:16px">
+        <div class="cardhead"><div><h3>Dinheiro que já recebeste</h3><p class="note" id="xaFlowSub" style="margin:2px 0 0"></p></div>
+          <div class="segs" id="xaFlowSeg" role="group" aria-label="Período"><button type="button" data-xf="m" aria-pressed="true">12 meses</button><button type="button" data-xf="y" aria-pressed="false">Por ano</button></div></div>
+        <div id="xaFlow"></div>
+        <div class="legend"><span><i class="dot" style="background:var(--in)"></i>Dividendos</span><span><i class="dot" style="background:var(--accent)"></i>Ganho das vendas</span><span><i class="dot" style="background:var(--out)"></i>Perda das vendas</span></div>
+        <div id="xaFlowSel" aria-live="polite"></div>
+      </div>
+      <div class="card" style="margin-top:16px" id="xaTaxCard">
+        <div class="cardhead"><div><h3>Para o IRS</h3><p class="note" style="margin:2px 0 0">Mais-valias das vendas na XTB num ano, com os ganhos e as perdas desse ano a compensar.</p></div>
+          <select id="xaTaxY" aria-label="Ano do IRS"></select></div>
+        <div class="caf-sum" id="xaTax" style="margin-top:12px"></div>
+        <p class="note" id="xaTaxNote"></p>
+      </div>
+      <div class="card" style="margin-top:16px" id="xaInsCard">
+        <h3>Em poucas palavras</h3>
+        <ul class="xray" id="xaIns"></ul>
+      </div>
+      <p class="note">Tudo vem do último extrato da XTB que importaste e dos preços desse momento. Valores na moeda da conta, antes de comissões.</p>
     </div>
     <div class="card caf" id="cafCard" data-isp="caf">
       <div class="cardhead"><div><h3>Certificados de Aforro</h3><p class="muted" style="margin:2px 0 0;font-size:.85rem">Juros pagos de 3 em 3 meses e somados ao capital, já sem os 28% de IRS.</p></div><button class="btn primary" type="button" id="cafNew">+ Subscrição</button></div>
@@ -2370,6 +2463,7 @@ dialog.bx-dlg{width:min(860px,calc(100% - 24px))}
       <details><summary>Como faço para a categoria se escolher sozinha?</summary><p>Em Definições → Regras automáticas carrega em “+ Nova regra”: escreves uma palavra da descrição (por exemplo «continente») e a categoria (Supermercado). A partir daí, ao escrever um movimento com essa palavra a categoria muda sozinha, e ao importar o extrato do banco a regra ganha à adivinha da app (aparece “regra” na linha). Ao criar a regra podes também mudar os movimentos antigos. Se escolheres uma categoria à mão, a app pergunta se queres guardar isso como regra.</p></details>
       <details><summary>Para que servem as subcategorias?</summary><p>Para dividir uma categoria, por exemplo Casa → Luz, Água, Gás. Cria-as em Definições → Subcategorias (há sugestões) ou ao registar um movimento, por baixo das categorias. A subcategoria nunca sai da categoria-mãe: o orçamento de Casa continua a somar tudo. Em Relatórios vês quanto foi para cada uma e, ao tocar, os movimentos. No filtro de Transações também as podes escolher.</p></details>
       <details><summary>Como funciona a Independência financeira?</summary><p>Diz com que idade o que juntaste chega para viveres dos rendimentos. O teu número é o que gastas num ano a dividir pela taxa que tiras por ano (4% = 25 vezes o que gastas). A app parte do teu património de hoje e junta, todos os meses, o que poupas mais os juros. Gastos e poupança vêm da média dos teus últimos 12 meses (o dinheiro que vai para investimentos conta como poupança). Podes escrever outros valores para experimentar e voltar ao histórico quando quiseres. É uma estimativa a preços de hoje, não uma garantia.</p></details>
+      <details><summary>O que mostra a Análise XTB?</summary><p>Fica em Investimentos, ao lado da XTB, e usa só o último extrato que importaste. Mostra quanto te deu cada posição (lucro real mais o potencial), onde está concentrado o dinheiro, quantas vendas deram lucro, os dividendos e as vendas mês a mês ou ano a ano, e uma estimativa do IRS das mais-valias de cada ano a 28%, com ganhos e perdas do mesmo ano a compensar. É uma ajuda para perceber a conta e preparar a declaração, não substitui os documentos da XTB.</p></details>
       <details><summary>Onde ficam os meus dados?</summary><p>Só neste navegador, neste aparelho. Nada sai daqui: não há conta nem servidor. Por isso, faz uma cópia de segurança de vez em quando em Definições → Cópia de segurança, e usa essa cópia para passar os dados para outro aparelho ou navegador.</p></details>
       <details><summary>Como atualizo os preços?</summary><p>Em Investimentos, escreve o preço atual no cartão de cada posição. A app recalcula logo o valor e os lucros. Os Certificados de Aforro calculam-se sozinhos, e o extrato da XTB traz os preços do dia em que o exportaste.</p></details>
       <details><summary>Passei os dados da versão do Claude. E agora?</summary><p>Na versão do Claude, em Definições, carrega em “Exportar cópia” e copia o texto. Aqui, em Definições → Cópia de segurança, carrega em “Importar cópia” e cola esse texto (ou escolhe o ficheiro). Os registos entram com os mesmos dados, e importar duas vezes não duplica nada.</p></details>
@@ -3024,6 +3118,59 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 /* ---------- constants & helpers ---------- */
+/* Análise da XTB — motor puro. Recebe as posições da XTB já com as contas de cada uma (posStats da app)
+   L = [{i, s}]: i = documento inv (name, ticker, cls, demo, buyDate, sales[{d,q,v,c,g}], divs[{d,a}]),
+   s = {qty, val, inv, basis, real, unreal, tot, income, realized, closed}. today = "AAAA-MM-DD". */
+var XA=(function(){
+const r2=v=>Math.round(v*100)/100;
+const ymOf=d=>String(d||"").slice(0,7);
+function addMonths(key,n){let [y,m]=key.split("-").map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+"-"+String(m).padStart(2,"0")}
+/* dinheiro que entrou no bolso: cada dividendo e cada venda com data */
+function events(L){const ev=[];let undated=0,undatedN=0;
+  L.forEach(({i})=>{const base={id:i.id,name:i.name||i.ticker||"",ticker:i.ticker||"",demo:!!i.demo};
+    (Array.isArray(i.divs)?i.divs:[]).forEach(d=>{if(d&&d.d&&+d.a)ev.push(Object.assign({k:"div",d:d.d,a:+d.a},base))});
+    (Array.isArray(i.sales)?i.sales:[]).forEach(x=>{if(!x)return;if(!x.d){undated+=+x.g||0;undatedN++;return}
+      ev.push(Object.assign({k:"sale",d:x.d,a:+x.g||0,v:+x.v||0,c:+x.c||0,q:+x.q||0},base))})});
+  ev.sort((a,b)=>b.d.localeCompare(a.d));return{ev,undated:r2(undated),undatedN}}
+function bucket(key,label){return{key,label,div:0,gain:0,loss:0,ev:[]}}
+function addEv(b,e){if(e.k==="div")b.div+=e.a;else if(e.a>=0)b.gain+=e.a;else b.loss+=e.a;b.ev.push(e)}
+/* últimos n meses, o mais antigo primeiro, a acabar no mês de hoje */
+function months(ev,today,n){const end=ymOf(today),B=[];for(let k=n-1;k>=0;k--)B.push(bucket(addMonths(end,-k)));
+  const by=new Map(B.map(b=>[b.key,b]));ev.forEach(e=>{const b=by.get(ymOf(e.d));if(b)addEv(b,e)});return B}
+/* um balde por ano, do primeiro ano com movimentos até ao ano de hoje */
+function years(ev,today){const yT=+String(today).slice(0,4);if(!ev.length)return[];
+  const y0=Math.min(yT,...ev.map(e=>+e.d.slice(0,4))),B=[];for(let y=y0;y<=yT;y++)B.push(bucket(String(y)));
+  const by=new Map(B.map(b=>[b.key,b]));ev.forEach(e=>{const b=by.get(e.d.slice(0,4));if(b)addEv(b,e)});return B}
+/* IRS sobre as mais-valias de um ano: ganhos e perdas do mesmo ano compensam-se, taxa autónoma */
+function tax(ev,year,rate){const y=String(year),S=ev.filter(e=>e.k==="sale"&&e.d.startsWith(y)),D=ev.filter(e=>e.k==="div"&&e.d.startsWith(y));
+  const gains=S.filter(e=>e.a>0).reduce((a,e)=>a+e.a,0),losses=S.filter(e=>e.a<0).reduce((a,e)=>a+e.a,0),net=gains+losses;
+  return{year:y,n:S.length,sold:r2(S.reduce((a,e)=>a+e.v,0)),cost:r2(S.reduce((a,e)=>a+e.c,0)),gains:r2(gains),losses:r2(losses),net:r2(net),irs:r2(Math.max(0,net)*(rate==null?.28:rate)),div:r2(D.reduce((a,e)=>a+e.a,0)),nDiv:D.length}}
+/* vendas: quantas deram lucro, a melhor e a pior */
+function salesStats(ev){const S=ev.filter(e=>e.k==="sale");if(!S.length)return{n:0};
+  const W=S.filter(e=>e.a>0),Lo=S.filter(e=>e.a<0),by=[...S].sort((a,b)=>b.a-a.a);
+  return{n:S.length,wins:W.length,losses:Lo.length,rate:W.length/S.length,avgWin:W.length?r2(W.reduce((a,e)=>a+e.a,0)/W.length):0,avgLoss:Lo.length?r2(Lo.reduce((a,e)=>a+e.a,0)/Lo.length):0,best:by[0],worst:by[by.length-1],net:r2(S.reduce((a,e)=>a+e.a,0))}}
+/* peso de cada posição aberta e "número efetivo" de posições (1 / soma dos pesos ao quadrado) */
+function concentration(L){const O=L.filter(x=>!x.s.closed&&x.s.val>0),tot=O.reduce((a,x)=>a+x.s.val,0);
+  if(!tot)return{n:0,tot:0,rows:[],cls:[]};
+  const rows=O.map(x=>({id:x.i.id,name:x.i.name||x.i.ticker||"",ticker:x.i.ticker||"",cls:x.i.cls||"Outro",demo:!!x.i.demo,val:x.s.val,w:x.s.val/tot})).sort((a,b)=>b.w-a.w);
+  const byC={};rows.forEach(r=>byC[r.cls]=(byC[r.cls]||0)+r.val);
+  return{n:rows.length,tot,rows,top1:rows[0].w,top3:rows.slice(0,3).reduce((a,r)=>a+r.w,0),eff:1/rows.reduce((a,r)=>a+r.w*r.w,0),
+    cls:Object.entries(byC).map(([c,v])=>({cls:c,val:v,w:v/tot})).sort((a,b)=>b.w-a.w)}}
+/* resultado de cada posição (real + potencial), aberta ou fechada */
+function contributors(L){return L.filter(x=>x.s.basis>0||x.s.tot).map(({i,s})=>({id:i.id,name:i.name||i.ticker||"",ticker:i.ticker||"",cls:i.cls||"Outro",demo:!!i.demo,closed:!!s.closed,
+  tot:s.tot,real:s.real,unreal:s.unreal,val:s.val,inv:s.inv,basis:s.basis,pct:s.basis?s.tot/s.basis:0,since:i.buyDate||null}))}
+function sumDiv(ev,from,to){return r2(ev.filter(e=>e.k==="div"&&e.d>=from&&e.d<=to).reduce((a,e)=>a+e.a,0))}
+function analyze(L,today){const T={val:0,inv:0,basis:0,real:0,unreal:0,income:0,realized:0,open:0,closed:0};
+  L.forEach(({s})=>{T.val+=s.val;T.inv+=s.inv;T.basis+=s.basis;T.real+=s.real;T.unreal+=s.unreal;T.income+=s.income;T.realized+=s.realized;s.closed?T.closed++:T.open++});
+  T.tot=T.real+T.unreal;T.totPct=T.basis?T.tot/T.basis:null;
+  const E=events(L),d=new Date(today+"T12:00:00Z");d.setUTCFullYear(d.getUTCFullYear()-1);const yAgo=d.toISOString().slice(0,10);
+  const div12=sumDiv(E.ev,yAgo>today?today:addDay(yAgo),today);
+  const first=L.map(x=>x.i.buyDate).filter(Boolean).sort()[0]||null;
+  return{T,first,ev:E.ev,undated:E.undated,undatedN:E.undatedN,div12,yield12:T.val?div12/T.val:null,
+    conc:concentration(L),pos:contributors(L),sales:salesStats(E.ev)}}
+function addDay(d){const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)}
+return{analyze,events,months,years,tax,salesStats,concentration,contributors,addMonths};
+})();
 /* Independência financeira (FIRE) — motor puro, valores a preços de hoje (rendimento real = já sem inflação).
    p = {age, exp (despesa por mês), save (poupança por mês), cap (capital de partida), ret (% real ao ano), swr (% levantamento seguro), until (idade máx.)} */
 var FI=(function(){
@@ -5171,10 +5318,11 @@ function salesList(){const out=[];
 function renderIsub(all,P){const sec=$("#tab-investimentos"),SL=salesList(),cnt={xtb:0,caf:0,rh:0,outras:0},has={xtb:0,caf:0,rh:0,outras:0};
   all.forEach(x=>{const k=invSrc(x.i);has[k]++;if(!x.s.closed)cnt[k]++});
   if(S.isub==="outras"&&!has.outras)S.isub="resumo";
-  if(!SRC[S.isub])S.isub="resumo";
+  if(S.isub==="xan"&&all.length&&!has.xtb)S.isub="resumo";
+  if(!SRC[S.isub]&&S.isub!=="xan")S.isub="resumo";
   sec.dataset.isub=all.length?S.isub:"resumo";$("#isubs").hidden=!all.length;
   $("#isubs").querySelectorAll("[data-isub]").forEach(b=>{const k=b.dataset.isub,on=k===S.isub;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;
-    if(k==="outras")b.hidden=!has.outras;const n=b.querySelector(".n");if(n)n.textContent=(k==="vendas"?SL.length:cnt[k])||""});
+    if(k==="outras")b.hidden=!has.outras;if(k==="xan")b.hidden=!has.xtb;const n=b.querySelector(".n");if(n)n.textContent=(k==="vendas"?SL.length:cnt[k])||""});
   // resumo: where the money is
   const tot=P.val||0,ks=["xtb","caf","rh","outras"].filter(k=>has[k]),sub=k=>portStats(all.filter(x=>invSrc(x.i)===k));
   const SP=Object.fromEntries(ks.map(k=>[k,sub(k)]));
@@ -5204,7 +5352,7 @@ function renderIsub(all,P){const sec=$("#tab-investimentos"),SL=salesList(),cnt=
       $("#subSalesSum").innerHTML=`<div><span>Recebeste</span><b>${eur(L.reduce((a,x)=>a+x.v,0))}</b><span>${L.length} ${k==="caf"?(L.length===1?"resgate":"resgates"):(L.length===1?"venda":"vendas")}</span></div><div><span>${k==="caf"?"Juros recebidos":"Lucro das vendas"}</span><b style="color:${g>=0?"var(--in)":"var(--out)"}">${seur(g)}</b><span>lucro real</span></div>`;
       $("#subSalesRows").innerHTML=SALE_HEAD+(S.subAll?L:L.slice(0,8)).map(saleRow).join("");$("#subSalesAll").hidden=L.length<=8;$("#subSalesAll").textContent=S.subAll?"Ver menos":`Ver todas (${L.length})`;$("#subSalesAll").setAttribute("aria-expanded",!!S.subAll)}}
   else $("#subSales").hidden=true;
-  renderCafMini(all);renderDiv(all);
+  renderCafMini(all);renderDiv(all);renderXan(all);
   renderSales(SL,P);
 }
 const saleRow=x=>{const dem=x.i.demo?'<span class="demo-tag">exemplo</span>':"",what=x.legacy?"várias vendas, só o total":x.src==="caf"?"resgate":x.q?NUM.format(x.q)+" × "+eur(x.v/x.q):"";
@@ -5445,7 +5593,7 @@ $("#xtbForm").addEventListener("submit",e=>{e.preventDefault();if(!xtbData)retur
     const base=m?Object.assign({},m):{id:"ixtb-"+r.sym.replace(/[^A-Za-z0-9]/g,"_"),kind:"inv",name:r.name||r.ticker,ticker:r.ticker,expRet:null,demo:false};
     return Object.assign(base,{cls:r.cls,qty:r.qty,cost:r.cost,price:r.price,buyDate:r.buyDate||base.buyDate||null,income:r.income,realized:r.realized,soldCost:r.soldCost,sales:r.sales||[],divs:r.divs&&r.divs.length?r.divs:base.divs||[],updated:t,source:"xtb",xtbSym:r.sym,pxSrc:null,chg:null,qsym:base.xtbSym===r.sym?base.qsym||null:null,qcur:base.xtbSym===r.sym?base.qcur||null:null})});
   const dels=xtbData.stale.filter(x=>x.on).map(x=>x.i.id);if(!objs.length&&!dels.length)return;
-  const nNew=objs.filter(o=>!S.items.has(o.id)).length;if(objs.length){S.isub="xtb";Store.putMany(objs)}if(dels.length)Store.delMany(dels);$("#xtbDlg").close();xtbData=null;
+  const nNew=objs.filter(o=>!S.items.has(o.id)).length;if(objs.length){S.isub="xtb";const C=xtbData.cash||{};Store.putMany(objs.concat([{id:"xtbacct",kind:"xtbacct",dep:Math.round((+C.dep||0)*100)/100,wd:Math.round((+C.wd||0)*100)/100,interest:Math.round((+C.interest||0)*100)/100,orphanDiv:Math.round((+C.orphanDiv||0)*100)/100,updated:t}]))}if(dels.length)Store.delMany(dels);$("#xtbDlg").close();xtbData=null;
   toast(`Extrato importado: ${nNew} ${nNew===1?"nova":"novas"}, ${objs.length-nNew} ${objs.length-nNew===1?"atualizada":"atualizadas"}${dels.length?`, ${dels.length} ${dels.length===1?"apagada":"apagadas"}`:""}`)});
 
 /* ---------- market prices (public APIs: Alpha Vantage for stocks/ETFs with the user's free key, CoinGecko for crypto, Frankfurter/ECB for FX) ---------- */
@@ -7339,6 +7487,109 @@ function setDarkBg(v,quiet){v=v==="black"?"black":"navy";const d=document.docume
 document.addEventListener("click",e=>{const a=e.target.closest("#thSw [data-ac]");if(a){setAccent(a.dataset.ac);return}const g=e.target.closest("#thBg [data-tbg]");if(g)setDarkBg(g.dataset.tbg)});
 $("#thSw").addEventListener("keydown",e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=(ACCENTS.indexOf(S.accent)+k+ACCENTS.length)%ACCENTS.length;setAccent(ACCENTS[i]);$(`#thSw [data-ac="${ACCENTS[i]}"]`).focus()});
 (()=>{let a="azul",b="navy";try{a=localStorage.getItem("caderneta.accent")||"azul";b=localStorage.getItem("caderneta.dbg")||"navy"}catch(e){}setAccent(a,true);setDarkBg(b,true)})();
+
+/* ---------- Investimentos: análise da XTB (motor em XA) ---------- */
+/* estado: S.xaM (€/%), S.xaF (m/y), S.xaSel, S.xaOpen, S.xaAll, S.xaY — podem ainda não existir no primeiro desenho */
+function xaCol(v){return v>=0?"var(--in)":"var(--out)"}
+function xaDem(d){return d?'<span class="demo-tag">exemplo</span>':""}
+function renderXan(all){if(!$("#xaBody")||S.isub!=="xan")return;S.xaM=S.xaM||"eur";S.xaF=S.xaF||"m";
+  const L=all.filter(x=>x.i.source==="xtb"),today=todayISO(),A=XA.analyze(L,today),P=portStats(L),T=A.T,acct=S.items.get("xtbacct")||null;
+  // hero
+  $("#iEye").textContent="Resultado na XTB";$("#iVal").textContent=seur0(T.tot);
+  $("#iSub").innerHTML=L.length?`valor hoje ${eur0(T.val)} · investido ${eur0(T.basis)}${T.totPct!=null?` · <b class="num" style="color:${xaCol(T.tot)}">${spct(T.totPct)}</b>`:""}${A.first?` · desde ${dmy(A.first)}`:""}`:"Ainda sem posições da XTB.";
+  const up=L.map(x=>x.i.updated).filter(Boolean).sort().pop();
+  $("#iFresh").textContent=(up?"Do extrato importado a "+dmy(up)+".":"")+(L.some(x=>x.i.demo)?" Inclui posições de exemplo.":"");
+  // KPIs
+  $("#xaKpis").innerHTML=
+    `<div class="kpi" title="Dividendos recebidos e ganho das vendas"><span class="eyebrow">Lucro real (no bolso)</span><span class="v" style="color:${xaCol(T.real)}">${seur(T.real)}</span><span class="foot">${eur0(T.income)} dividendos · ${seur0(T.realized)} vendas</span></div>`+
+    `<div class="kpi" title="Valorização do que ainda tens. Só passa a real quando vendes"><span class="eyebrow">Lucro potencial (por vender)</span><span class="v" style="color:${xaCol(T.unreal)}">${seur(T.unreal)}</span><span class="foot">${T.inv?chip(T.unreal>=0?"good":"bad",spct(T.unreal/T.inv))+" se vendesses hoje":"sem posições abertas"}</span></div>`+
+    `<div class="kpi" title="Crescimento médio por ano, com o lucro real e o potencial, desde cada compra"><span class="eyebrow">Retorno anual</span><span class="v"${P.cagr!=null?` style="color:${xaCol(P.cagr)}"`:""}>${P.cagr==null?"—":spct(P.cagr)}</span><span class="foot">${P.cagr==null?"precisa de 3 meses e da data de compra":"média por ano, real + potencial"}</span></div>`+
+    `<div class="kpi" title="Dividendos brutos pagos nos últimos 12 meses, segundo o extrato"><span class="eyebrow">Dividendos em 12 meses</span><span class="v">${eur(A.div12)}</span><span class="foot">${A.yield12?pct(A.yield12)+" do valor de hoje · "+eur0(A.div12/12)+" por mês":"nenhum no extrato"}</span></div>`;
+  xaPos(A);xaConc(A);xaSales(A);xaFlow(A,today);xaTax(A,today);xaIns(A,acct);
+}
+function xaPos(A){const m=S.xaM,val=p=>m==="pct"?p.pct:p.tot,R=A.pos.slice().sort((a,b)=>val(b)-val(a)),max=Math.max(1e-9,...R.map(p=>Math.abs(val(p))));
+  document.querySelectorAll("#xaPosSeg [data-xm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.xm===m)));
+  if(!R.length){$("#xaPos").innerHTML=`<p class="xa-empty">Ainda não há posições da XTB. Importa o extrato do xStation.</p>`;$("#xaPosAll").hidden=true;return}
+  const shown=S.xaAll?R:R.slice(0,8);
+  $("#xaPos").innerHTML=shown.map(p=>{const v=val(p),w=Math.abs(v)/max*50,on=S.xaOpen===p.id,id=esc(p.id);
+    const lab=`${p.name}: ${m==="pct"?spct(p.pct):seur(p.tot)}`;
+    return `<div class="xa-wrap"><button type="button" class="xa-row" data-xo="${id}" aria-expanded="${on}" aria-label="${esc(lab)}">
+      <span class="xa-n"><b>${esc(p.name)}</b><small>${clsTile(p.cls)}${esc(p.ticker||p.cls)}${p.closed?" · fechada":""}${xaDem(p.demo)}</small></span>
+      <span class="xa-bar" aria-hidden="true"><i style="${v>=0?"left:50%":"right:50%"};width:${w.toFixed(2)}%;background:${xaCol(v)}"></i></span>
+      <span class="xa-v" style="color:${xaCol(v)}">${m==="pct"?spct(p.pct):seur0(p.tot)}<small>${m==="pct"?seur0(p.tot):p.basis?spct(p.pct):""}</small></span></button>`+
+      (on?`<div class="xa-det"><div>Investido<b>${eur(p.basis)}</b></div><div>${p.closed?"Já vendida":"Valor hoje"}<b>${p.closed?"—":eur(p.val)}</b></div><div>Lucro real<b style="color:${xaCol(p.real)}">${seur(p.real)}</b></div><div>Lucro potencial<b style="color:${xaCol(p.unreal)}">${seur(p.unreal)}</b></div>${p.since?`<div>Primeira compra<b>${dmy(p.since)}</b></div>`:""}</div>`:"")+`</div>`}).join("");
+  $("#xaPosAll").hidden=R.length<=8;$("#xaPosAll").textContent=S.xaAll?"Ver menos":`Ver todas (${R.length})`;$("#xaPosAll").setAttribute("aria-expanded",String(S.xaAll))}
+function xaConc(A){const C=A.conc;
+  if(!C.n){$("#xaConc").innerHTML=`<p class="xa-empty">Sem posições abertas na XTB.</p>`;return}
+  const top=C.rows[0],eff=C.eff;
+  $("#xaConc").innerHTML=`<div class="xa-stats"><div>Maior posição<b>${pct(C.top1)}</b><span>${esc(top.ticker||top.name)}</span></div><div>3 maiores<b>${pct(Math.min(1,C.top3))}</b><span>do valor</span></div><div>Equivale a<b>${(Math.round(eff*10)/10).toString().replace(".",",")}</b><span>${eff<1.95?"posição":"posições"} iguais</span></div></div>`+
+    (C.cls.length>1?`<div class="srcbar" role="img" aria-label="${esc(C.cls.map(c=>c.cls+" "+pct(c.w)).join(", "))}">${C.cls.map(c=>`<i style="width:${c.w*100}%;background:${clsColor(c.cls)}"></i>`).join("")}</div><div class="xa-cls">${C.cls.map(c=>`<span><i class="dot" style="background:${clsColor(c.cls)}"></i>${esc(c.cls)} ${pct(c.w)}</span>`).join("")}</div>`:"")+
+    C.rows.slice(0,8).map(r=>`<div class="xa-w"><span>${clsTile(r.cls)}<span title="${esc(r.name)}">${esc(r.name)}</span>${xaDem(r.demo)}</span><span class="xa-wb" aria-hidden="true"><i style="width:${(r.w/C.top1*100).toFixed(1)}%;background:${clsColor(r.cls)}"></i></span><span class="num">${pct(r.w)}</span></div>`).join("")+
+    (C.n>8?`<p class="note" style="margin:6px 0 0">E mais ${C.n-8} ${C.n-8===1?"posição":"posições"} com ${pct(C.rows.slice(8).reduce((a,r)=>a+r.w,0))} no total.</p>`:"")}
+function xaSales(A){const S2=A.sales;
+  if(!S2.n){$("#xaSales").innerHTML=`<p class="xa-empty">${A.undatedN?"As vendas que tens foram registadas sem data. Importa o extrato da XTB outra vez para as veres aqui.":"Ainda não vendeste nada na XTB. Quando venderes, aparece aqui quantas vendas deram lucro."}</p>`;return}
+  const line=(t,e)=>`<div class="xa-sl"><span>${t}<b style="display:block">${esc(e.name)}${xaDem(e.demo)}</b><small>${dmy(e.d)}${e.q?" · "+NUM.format(e.q)+(e.q===1?" unidade":" unidades"):""} · vendeste por ${eur(e.v)}</small></span><span class="num"><b style="color:${xaCol(e.a)}">${seur(e.a)}</b><small>${e.c?spct(e.a/e.c):""}</small></span></div>`;
+  $("#xaSales").innerHTML=`<p style="margin:8px 0 4px"><b>${S2.wins} de ${S2.n}</b> ${S2.n===1?"venda deu":"vendas deram"} lucro (${pct(S2.rate)}).</p>
+    <div class="xa-meter" role="img" aria-label="${pct(S2.rate)} das vendas com lucro"><i style="width:${S2.rate*100}%"></i></div>
+    <div class="xa-stats"><div>Ganho médio<b style="color:var(--in)">${S2.wins?seur0(S2.avgWin):"—"}</b><span>nas que deram lucro</span></div><div>Perda média<b style="color:var(--out)">${S2.losses?seur0(S2.avgLoss):"—"}</b><span>nas que deram perda</span></div><div>Saldo<b style="color:${xaCol(S2.net)}">${seur0(S2.net)}</b><span>de todas</span></div></div>`+
+    (S2.best.a>0?line("Melhor venda",S2.best):"")+(S2.worst.a<0?line("Pior venda",S2.worst):"")+
+    (A.undatedN?`<p class="note" style="margin:8px 0 0">Há ${A.undatedN===1?"1 venda":A.undatedN+" vendas"} sem data (${seur0(A.undated)}) que não entram nestas contas.</p>`:"")}
+function xaFlow(A,today){const B=S.xaF==="y"?XA.years(A.ev,today):XA.months(A.ev,today,12);
+  document.querySelectorAll("#xaFlowSeg [data-xf]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.xf===S.xaF)));
+  const lab=b=>S.xaF==="y"?b.key:cap(MONTHS[+b.key.slice(5)-1])+" "+b.key.slice(0,4),sh=b=>S.xaF==="y"?b.key:MSHORT[+b.key.slice(5)-1];
+  const D=B.reduce((a,b)=>a+b.div,0),G=B.reduce((a,b)=>a+b.gain+b.loss,0);
+  $("#xaFlowSub").textContent=B.length&&(D||G)?`${S.xaF==="y"?"Desde "+B[0].key:"Nos últimos 12 meses"}: ${eur0(D)} em dividendos e ${seur0(G)} das vendas.`:"";
+  if(!B.some(b=>b.ev.length)){$("#xaFlow").innerHTML=`<p class="xa-empty">${S.xaF==="y"?"O extrato ainda não tem dividendos nem vendas com data.":"Sem dividendos nem vendas nos últimos 12 meses."}</p>`;$("#xaFlowSel").innerHTML="";return}
+  if(S.xaSel&&!B.some(b=>b.key===S.xaSel&&b.ev.length))S.xaSel=null;
+  const Wd=chartW("#xaFlow"),H=190,Lp=50,R=6,Tp=10,Bt=24,iw=Wd-Lp-R,ih=H-Tp-Bt;
+  const pMax=Math.max(0,...B.map(b=>b.div+b.gain)),nMax=Math.max(0,...B.map(b=>-b.loss));
+  const top=pMax>0?niceMax(pMax):nMax>0?0:100,bot=nMax>0?niceMax(nMax):0,u=ih/(top+bot),y0=Tp+top*u,gw=iw/B.length,bw=Math.max(8,Math.min(40,gw*.62)),rx=Math.min(4,bw/2);
+  let g=`<svg viewBox="0 0 ${Wd} ${H}" role="group" aria-label="Dividendos e vendas por ${S.xaF==="y"?"ano":"mês"}">`;
+  [[top,Tp],[0,y0]].concat(bot?[[-bot,Tp+ih]]:[]).concat(top?[[top/2,Tp+top*u/2]]:[]).forEach(([v,y])=>{g+=`<line x1="${Lp}" x2="${Wd-R}" y1="${y}" y2="${y}" style="stroke:var(--line)${v===0?";stroke-width:1.4":""}"/><text x="${Lp-8}" y="${y+4}" text-anchor="end">${v<0?"−":""}${COMPACT.format(Math.abs(v))}</text>`});
+  B.forEach((b,j)=>{const x=Lp+gw*j+(gw-bw)/2,on=S.xaSel===b.key,dim=S.xaSel&&!on,op=dim?.35:1,has=b.ev.length;
+    const hd=b.div*u,hg=b.gain*u,hl=-b.loss*u;
+    const t=`${lab(b)}: ${has?`${eur(b.div)} em dividendos, ${seur(b.gain+b.loss)} das vendas`:"nada recebido"}`;
+    g+=`<g class="xab" data-xs="${b.key}"${has?` tabindex="0" role="button" aria-pressed="${on}"`:""} aria-label="${esc(t)}"><title>${esc(t)}</title><rect class="hit" x="${Lp+gw*j}" y="${Tp}" width="${gw}" height="${ih}" style="fill:transparent"/>`+
+      (hd?`<rect class="m" x="${x}" y="${y0-hd}" width="${bw}" height="${Math.max(2,hd)}" rx="${rx}" style="fill:var(--in);opacity:${op}"/>`:"")+
+      (hg?`<rect class="m" x="${x}" y="${y0-hd-hg}" width="${bw}" height="${Math.max(2,hg)}" rx="${rx}" style="fill:var(--accent);opacity:${op}"/>`:"")+
+      (hl?`<rect class="m" x="${x}" y="${y0}" width="${bw}" height="${Math.max(2,hl)}" rx="${rx}" style="fill:var(--out);opacity:${op}"/>`:"")+
+      `<text x="${Lp+gw*j+gw/2}" y="${H-6}" text-anchor="middle" style="${on?"fill:var(--ink);font-weight:600":""}">${S.xaF!=="y"&&gw<34?sh(b).charAt(0).toUpperCase():sh(b)}</text></g>`});
+  $("#xaFlow").innerHTML=g+"</svg>";
+  const sel=B.find(b=>b.key===S.xaSel);
+  $("#xaFlowSel").innerHTML=sel?`<div class="dvm"><div class="cardhead" style="margin:0"><b>${lab(sel)} · ${seur(sel.div+sel.gain+sel.loss)}</b><button class="link" type="button" data-xs="">Fechar</button></div>
+    ${sel.ev.map(e=>`<div class="dvml"><span>${esc(e.name)}${xaDem(e.demo)}<small style="display:block;font-size:.75rem;color:var(--ink-2)">${dmy(e.d)} · ${e.k==="div"?"dividendo":"venda"+(e.q?" de "+NUM.format(e.q):"")}</small></span><span class="num" style="color:${xaCol(e.a)}">${seur(e.a)}${e.k==="sale"?`<small>vendeste por ${eur(e.v)}</small>`:""}</span></div>`).join("")}</div>`:""}
+function xaTax(A,today){const yT=today.slice(0,4),ys=[...new Set(A.ev.map(e=>e.d.slice(0,4)).concat([yT]))].sort().reverse();
+  if(!S.xaY||!ys.includes(S.xaY))S.xaY=ys.find(y=>A.ev.some(e=>e.k==="sale"&&e.d.startsWith(y)))||yT;
+  $("#xaTaxY").innerHTML=ys.map(y=>`<option value="${y}"${y===S.xaY?" selected":""}>${y}</option>`).join("");
+  const t=XA.tax(A.ev,S.xaY,.28);
+  $("#xaTax").innerHTML=`<div><span>Vendas</span><b>${t.n}</b><span>${t.n?"recebeste "+eur(t.sold):"nenhuma em "+t.year}</span></div>
+    <div><span>Mais-valias</span><b style="color:${t.gains?"var(--in)":"inherit"}">${t.gains?seur(t.gains):eur(0)}</b><span>vendas com ganho</span></div>
+    <div><span>Menos-valias</span><b style="color:${t.losses?"var(--out)":"inherit"}">${t.losses?seur(t.losses):eur(0)}</b><span>vendas com perda</span></div>
+    <div><span>Saldo do ano</span><b style="color:${xaCol(t.net)}">${seur(t.net)}</b><span>${t.net<0?"perda: não há IRS a pagar":"ganhos menos perdas"}</span></div>
+    <div><span>IRS estimado</span><b>${eur(t.irs)}</b><span>28% do saldo positivo</span></div>
+    <div><span>Dividendos brutos</span><b>${eur(t.div)}</b><span>${t.nDiv?t.nDiv+(t.nDiv===1?" pagamento":" pagamentos"):"nenhum em "+t.year}</span></div>`;
+  $("#xaTaxNote").textContent="Estimativa com a taxa de 28%, sem comissões nem a opção de englobar. Um saldo negativo pode ser levado para os anos seguintes se optares pelo englobamento. Confirma sempre na tua declaração."+(A.undatedN?` Há ${A.undatedN===1?"1 venda":A.undatedN+" vendas"} sem data que não estão aqui: importa o extrato outra vez.`:"")}
+function xaIns(A,acct){const X=[],P=A.pos,C=A.conc,best=[...P].sort((a,b)=>b.tot-a.tot)[0],worst=[...P].sort((a,b)=>a.tot-b.tot)[0];
+  if(best&&best.tot>0)X.push(["good","melhor",`<b>${esc(best.name)}</b> é a que mais te deu: <span class="num">${seur0(best.tot)}</span>${best.basis?` (${spct(best.pct)})`:""}.`]);
+  if(worst&&worst.tot<0)X.push(["bad","pior",`<b>${esc(worst.name)}</b> é a que mais te tirou: <span class="num">${seur0(worst.tot)}</span>${worst.basis?` (${spct(worst.pct)})`:""}.`]);
+  if(C.n){if(C.top1>.4&&C.n>1)X.push(["warn","peso",`<b>${esc(C.rows[0].name)}</b> vale ${pct(C.top1)} do que tens na XTB. Se cair, leva grande parte da conta com ela.`]);
+    else if(C.n>=3&&C.eff>=5)X.push(["good","dispersa",`O dinheiro está bem repartido: é como ter ${Math.round(C.eff)} posições do mesmo tamanho.`]);
+    const etf=C.cls.find(c=>c.cls==="ETF");if(etf&&C.cls.length>1)X.push(["neutral","ETF",`${pct(etf.w)} está em ETF, que já juntam muitas empresas numa só posição.`]);
+    const cr=C.cls.find(c=>c.cls==="Cripto");if(cr&&cr.w>.1)X.push(["warn","cripto",`Cripto pesa ${pct(cr.w)} na XTB. É a classe que mais sobe e desce.`])}
+  if(A.sales.n>=3)X.push([A.sales.rate>=.5?"good":"warn","vendas",`${A.sales.wins} das tuas ${A.sales.n} vendas deram lucro. ${A.sales.avgLoss&&A.sales.avgWin&&-A.sales.avgLoss>A.sales.avgWin?"As perdas, em média, são maiores do que os ganhos.":"Em média, ganhas mais do que perdes por venda."}`]);
+  if(A.div12)X.push(["good","dividendos",`Nos últimos 12 meses recebeste <span class="num">${eur(A.div12)}</span> em dividendos, cerca de <span class="num">${eur0(A.div12/12)}</span> por mês.`]);
+  if(acct&&(+acct.dep||+acct.wd))X.push(["neutral","depósitos",`No período do extrato depositaste <span class="num">${eur0(Math.abs(+acct.dep||0))}</span>${+acct.wd?` e levantaste <span class="num">${eur0(Math.abs(+acct.wd))}</span>`:""} na XTB.`]);
+  if(acct&&+acct.interest)X.push(["good","juros",`A XTB pagou-te <span class="num">${eur(+acct.interest)}</span> de juros pelo dinheiro parado. Não entram no lucro das posições.`]);
+  if(!acct&&A.pos.length)X.push(["neutral","extrato","Importa o extrato outra vez para veres também os depósitos e os juros do dinheiro parado."]);
+  $("#xaIns").innerHTML=X.map(([c,t,h])=>`<li>${chip(c,t)}<span>${h}</span></li>`).join("");$("#xaInsCard").hidden=!X.length}
+$("#xaBody").addEventListener("click",e=>{let b=e.target.closest("[data-xm]");if(b){S.xaM=b.dataset.xm;return renderInv()}
+  b=e.target.closest("[data-xo]");if(b){S.xaOpen=S.xaOpen===b.dataset.xo?null:b.dataset.xo;renderInv();const n=$(`#xaPos [data-xo="${CSS.escape(b.dataset.xo)}"]`);if(n)n.focus();return}
+  b=e.target.closest("[data-xf]");if(b){S.xaF=b.dataset.xf;S.xaSel=null;return renderInv()}
+  b=e.target.closest("[data-xs]");if(b){const k=b.dataset.xs;S.xaSel=k&&S.xaSel!==k?k:null;renderInv();const n=k&&$(`#xaFlow [data-xs="${k}"]`);if(n)n.focus();return}
+  if(e.target.closest("#xaPosAll")){S.xaAll=!S.xaAll;renderInv()}});
+$("#xaFlow").addEventListener("keydown",e=>{const b=e.target.closest("[data-xs][tabindex]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();b.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+$("#xaTaxY").addEventListener("change",e=>{S.xaY=e.target.value;renderInv()});
+$("#xaGo").onclick=()=>setIsub("xan");
 
 Store.init();
 {const g=(location.hash.match(/^#go-(.+)$/)||[])[1];if(g){history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>ntGo(decodeURIComponent(g)),400)}}
